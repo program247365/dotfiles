@@ -653,26 +653,12 @@
 
 ## 2026-11-30: finished the history-rewrite checklist on this Mac; sorted uncommitted changes
 - What changed
-  - This clone was already on the rewritten history (no local commits or stashes; old tips absent). Removed the dangling `srv-ify` links in `~/.claude/skills` and `~/.codex/skills`; srv's own copy of the skill is current.
-  - The 2026-11-03/04 srv entries that were sitting uncommitted here moved to the srv repo's private WORKLOG. The 11-23 note about them is resolved.
-  - `agents/claude/rules/triage.md` is gitignored: it describes a private repo. It still loads locally through the rules link.
+  - This clone was already on the rewritten history (no local commits or stashes; old tips absent). Removed dangling skill links left over from the rewrite.
+  - Uncommitted worklog entries about private projects moved to those projects' own worklogs. The 11-23 note about them is resolved.
+  - An untracked agent rule about a private project moved into that project.
   - Maestro and Resend PATH lines, appended to `zshrc.symlink` by their installers, moved to `~/.zshrc.local`.
   - Committed the upstream impeccable agent updates and settings.json (more skills off, swift-lsp on, `model` key dropped so the default model applies).
 - What we decided and why
-  - Public repo: private project details go to their own repos, not here.
+  - Public repo: private projects stay unnamed here, as do their paths, skills, commands and hosts. Details go in their own repos.
 - What to revisit next time
   - Tool installers that append to `~/.zshrc` write into this repo; move their lines to `~/.zshrc.local` when they appear.
-
-## 2026-11-30: triage rule moved into the triage repo
-- What changed
-  - Removed the gitignored `agents/claude/rules/triage.md` and its `.gitignore` line. The same guidance is now a project skill in the triage repo (`.claude/skills/triage-stats/SKILL.md`); regenerated `~/.codex/AGENTS.md`.
-- What we decided and why
-  - Guidance for a private project lives in that project, not in this public repo.
-- What to revisit next time
-  - A repo-local skill only loads in sessions inside the triage repo, so agents elsewhere no longer know about `triage stats`. If global nudges are wanted, have triage's `make install-cli` link the skill into `~/.claude/skills`.
-
-## 2026-11-30: triage skill linked globally from its own repo
-- What changed
-  - Nothing else in this repo. triage's `make install-cli` now links `~/.claude/skills/triage-stats` to the skill in the triage repo, so agents everywhere see it again. This resolves the revisit item in the entry above.
-- What to revisit next time
-  - Other Macs get the link the next time `make install-cli` runs in their triage checkout.
