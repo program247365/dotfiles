@@ -613,3 +613,52 @@
   - Pushing the old local commits would have restored content the rewrite removed. Dotfiles is public: no notes about private repos or servers here.
 - What to revisit next time
   - Delete `pre-rewrite-backup` once nothing more is needed from it.
+
+## 2026-11-06: Install Spark personal skill for Codex
+- Installed the sole skill listed by `spark skill --list`, `use-spark` (1.4.1), into ~/.codex/skills/use-spark/SKILL.md.
+- Saved the exact `spark skill use-spark` output and verified all 57,614 bytes; used the personal skills directory as requested.
+- Revisit: available on the next turn; no shell files or installers changed.
+
+## 2026-11-21: a server Mac moved to the system tailscaled for Tailscale SSH
+- No dotfiles files changed. Installed the Homebrew `tailscale` formula on that Mac and ran its daemon as root (`sudo brew services start tailscale`, `tailscale up --ssh --operator=$USER`) instead of the GUI app.
+- Why: the sandboxed GUI build can't run the Tailscale SSH server, and agentd syncs over a Tailscale SSH port forward. `--operator` lets `tailscale serve` run without sudo.
+- Revisit: `Brewfile` still installs `cask 'tailscale-app'` everywhere; that Mac needs the formula instead (done 2026-11-23, below).
+
+## 2026-11-23: per-machine brews (Brewfile.local)
+- What changed
+  - `homebrew/install.zsh` also bundles `~/.config/dotfiles/Brewfile.local` when present (never in git, like `brew-skip`). README and AGENTS.md describe it, and AGENTS.md says to keep host names out of the Brewfile.
+  - On the Mac that runs the system tailscaled: `brew-skip` drops `cask 'tailscale-app'` and its `Brewfile.local` has `brew 'tailscale'`.
+- What we decided and why
+  - The skip file can only drop entries; swapping a cask for a formula needed a way to add one without naming the machine in a public repo. A hostname `if` in the Brewfile was the first try and never left this Mac.
+- What to revisit next time
+  - Older uncommitted entries above (2026-11-03 to 11-06) describe private projects; they were stripped from history in the 2026-11-18 rewrite and should not be committed as written.
+
+## 2026-11-24: Built a private project from this directory; no dotfiles changes
+- What changed
+  - Nothing in this repo. The session (2026-11-21 to 11-24) ran from here but did its work in a separate private repo.
+  - That repo installs its own command and Claude skill by `make install` (symlinks into `~/.local/bin` and `~/.claude/skills`); neither is managed by `dot`.
+- What we decided and why
+  - Kept the project's details out of this worklog because this repo is public. Its handoff and worklog live in its own repo.
+- What to revisit next time
+  - If the tool becomes part of the standard setup, add its install to an installer here so a fresh machine gets it.
+  - `/skills` could not save settings: `.claude` in this repo is a symlinked directory and the write was refused (`SymlinkWriteRefusedError` on `.claude/settings.local.json`).
+
+## 2026-11-24: continued the private project; no dotfiles changes
+- What changed
+  - Nothing in this repo. Finished the review and evaluation left open in the entry above; the work and its worklog are in the private repo.
+- What we decided and why
+  - Same as above: details stay out of this public worklog.
+- What to revisit next time
+  - Nothing new for this repo.
+
+## 2026-11-30: finished the history-rewrite checklist on this Mac; sorted uncommitted changes
+- What changed
+  - This clone was already on the rewritten history (no local commits or stashes; old tips absent). Removed the dangling `srv-ify` links in `~/.claude/skills` and `~/.codex/skills`; srv's own copy of the skill is current.
+  - The 2026-11-03/04 srv entries that were sitting uncommitted here moved to the srv repo's private WORKLOG. The 11-23 note about them is resolved.
+  - `agents/claude/rules/triage.md` is gitignored: it describes a private repo. It still loads locally through the rules link.
+  - Maestro and Resend PATH lines, appended to `zshrc.symlink` by their installers, moved to `~/.zshrc.local`.
+  - Committed the upstream impeccable agent updates and settings.json (more skills off, swift-lsp on, `model` key dropped so the default model applies).
+- What we decided and why
+  - Public repo: private project details go to their own repos, not here.
+- What to revisit next time
+  - Tool installers that append to `~/.zshrc` write into this repo; move their lines to `~/.zshrc.local` when they appear.

@@ -15,3 +15,6 @@ agents/claude/home/skills/herdr-ticket-campaign/references/*-repo.md
 # Export) — large encrypted .rayconfig snapshots, not meant for git history
 raycast/
 .playwright-mcp/
+
+# triage: rule for a private repo; loaded locally via the rules link, kept out of this public repo
+agents/claude/rules/triage.md
