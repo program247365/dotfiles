@@ -74,6 +74,7 @@ cask 'font-source-code-pro'
 cask 'font-source-sans-3' # Source Sans Pro was renamed upstream
 cask 'google-chrome'
 cask 'orbstack' # https://orbstack.dev - Docker engine + Linux VMs; replaces Docker Desktop (provides docker CLI)
+cask 'photocraft' # https://getartcraft.com/apps/photocraft - image editor (ArtCraft suite)
 cask 'quickmd' # https://github.com/b451c/quickmd - markdown viewer with live auto-reload
 cask 'raycast'
 cask 'slack'
