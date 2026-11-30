@@ -662,3 +662,11 @@
   - Public repo: private project details go to their own repos, not here.
 - What to revisit next time
   - Tool installers that append to `~/.zshrc` write into this repo; move their lines to `~/.zshrc.local` when they appear.
+
+## 2026-11-30: triage rule moved into the triage repo
+- What changed
+  - Removed the gitignored `agents/claude/rules/triage.md` and its `.gitignore` line. The same guidance is now a project skill in the triage repo (`.claude/skills/triage-stats/SKILL.md`); regenerated `~/.codex/AGENTS.md`.
+- What we decided and why
+  - Guidance for a private project lives in that project, not in this public repo.
+- What to revisit next time
+  - A repo-local skill only loads in sessions inside the triage repo, so agents elsewhere no longer know about `triage stats`. If global nudges are wanted, have triage's `make install-cli` link the skill into `~/.claude/skills`.
