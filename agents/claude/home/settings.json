@@ -40,8 +40,17 @@
       "/Users/kevin/.kevin/code/claude-code"
     ]
   },
-  "model": "opus[1m]",
   "skillOverrides": {
+    "ast-grep-codemods": "off",
+    "diagnose": "off",
+    "find-skills": "off",
+    "grill-me": "off",
+    "herdr": "off",
+    "landing": "off",
+    "notes-organize-tweets": "off",
+    "quickmd": "off",
+    "spark-inbox-triage": "off",
+    "threejs-3d-graphics": "off",
     "architecture-designer": "off",
     "brainstorming": "off",
     "design-an-interface": "off",
@@ -167,7 +176,7 @@
     "pr-review-toolkit@claude-code-plugins": false,
     "ralph-wiggum@claude-code-plugins": false,
     "compound-engineering@compound-engineering-plugin": false,
-    "swift-lsp@claude-plugins-official": false,
+    "swift-lsp@claude-plugins-official": true,
     "skill-creator@claude-plugins-official": false,
     "posthog@claude-plugins-official": false,
     "frontend-design@claude-plugins-official": false,
