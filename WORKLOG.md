@@ -670,3 +670,9 @@
   - Guidance for a private project lives in that project, not in this public repo.
 - What to revisit next time
   - A repo-local skill only loads in sessions inside the triage repo, so agents elsewhere no longer know about `triage stats`. If global nudges are wanted, have triage's `make install-cli` link the skill into `~/.claude/skills`.
+
+## 2026-11-30: triage skill linked globally from its own repo
+- What changed
+  - Nothing else in this repo. triage's `make install-cli` now links `~/.claude/skills/triage-stats` to the skill in the triage repo, so agents everywhere see it again. This resolves the revisit item in the entry above.
+- What to revisit next time
+  - Other Macs get the link the next time `make install-cli` runs in their triage checkout.
