@@ -662,3 +662,36 @@
   - Public repo: private projects stay unnamed here, as do their paths, skills, commands and hosts. Details go in their own repos.
 - What to revisit next time
   - Tool installers that append to `~/.zshrc` write into this repo; move their lines to `~/.zshrc.local` when they appear.
+
+## 2026-12-01: resolved a WORKLOG.md merge conflict
+- What changed
+  - Two machines had both appended worklog entries; resolved, no repo files changed.
+- What we decided and why
+  - Worklog entries here cover dotfiles changes only.
+- What to revisit next time
+  - `WORKLOG.md merge=union` in `.gitattributes` would resolve append/append conflicts like this one automatically.
+
+## 2026-12-01: Brewfile installs Deskling
+- What changed
+  - Brewfile: `cask 'program247365/tap/deskling'`. It had never been listed; the Claude plugin was enabled in settings.json but the app itself was not installed by `dot`.
+- What we decided and why
+  - Listed with the other tap cask rather than the alphabetical block, since it needs the tap prefix.
+- What to revisit next time
+  - The app updates itself, so `brew upgrade` skips it unless run with `--greedy`.
+
+## 2026-12-01: uninstalled OrbStack on this Mac
+- What changed
+  - No repo files changed. OrbStack was uninstalled here (it held no containers, volumes, images or machines) and its Docker context removed.
+- What we decided and why
+  - `cask 'orbstack'` stays in the Brewfile, and `docker/*.zsh` stay as they are: other machines still use it.
+- What to revisit next time
+  - This Mac has no `~/.config/dotfiles/brew-skip`, so `dot` will install OrbStack again here unless `cask 'orbstack'` is listed there.
+  - No Docker engine is installed on this Mac now, so the local-ci skill cannot run here.
+
+## 2026-12-03: default Claude model pinned to Opus 5.5
+- What changed
+  - `agents/claude/home/settings.json`: `"model": "claude-opus-5-5"` (was briefly `"fable"`, uncommitted).
+- What we decided and why
+  - The full model id rather than the `opus` alias, so the default does not move when a newer Opus ships.
+- What to revisit next time
+  - Switch to `"opus"` if following the latest Opus is preferred.
