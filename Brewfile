@@ -36,6 +36,7 @@ brew 'program247365/tap/agentd' # https://github.com/program247365/agentd - arch
 brew 'program247365/tap/hackertuah' # https://github.com/program247365/hackertuah - Terminal UI for Hacker News
 brew 'lazygit'
 cask 'illegalstudio/tap/lazyagent' # https://lazyagent.dev
+cask 'program247365/tap/deskling' # https://deskling.kbr.sh - pixel characters that walk the desktop and react to coding agents
 brew 'lsd'
 brew 'm-cli'
 brew 'mas'
