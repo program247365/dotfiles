@@ -695,3 +695,36 @@
   - The full model id rather than the `opus` alias, so the default does not move when a newer Opus ships.
 - What to revisit next time
   - Switch to `"opus"` if following the latest Opus is preferred.
+
+## 2026-12-03: Rex uses the Warp Synthgreen theme
+- Added `rex/themes/Synthgreen Dark`, a Ghostty-format copy of `warp/themes/synthgreen-dark.yaml`, and imported it into Rex (`client.theme.import`) as the dark theme. Rex appearance is set to always dark.
+- Why: Warp's "Synthgreen Light" has the same dark colors as the dark one, and Rex refuses a dark theme in its light slot, so always-dark is the only way to show Synthgreen all the time.
+- Rex stores imported themes in its preferences (`com.superlogical.rex`), not on disk, so a new machine needs the import done once by hand. A stray "Dracula" custom theme from a first attempt is still in Rex's theme list; delete it in Rex settings.
+- Revisit: add an installer that runs the import if Rex grows a scriptable way to check for an installed theme.
+
+## 2026-12-03: Dotfiles install and configure Rex
+- `rex/install.sh`: links `rex/init.lua` (moved from `~/.config/rex`), installs Rex.app from its stable update-feed DMG when missing (it has no Homebrew cask; Gatekeeper must accept the app before it is copied), then, with Rex running, imports `rex/themes/Synthgreen Dark` once and sets the dark theme, always-dark appearance, Source Code Pro 13 and a FiraCode Nerd Font fallback.
+- Font: Source Code Pro, Kevin's pick. Warp never named a font, so nothing in the repo recorded it. It lacks Nerd Font icons, so the Nerd Font is only a fallback for starship's default glyphs.
+- Removed the stray Dracula theme by rewriting `Workspace.customThemes` in Rex's prefs (Rex has no delete action); the running app kept the change.
+- This supersedes the earlier note that the theme import is manual: the installer does it.
+- Revisit: the settings step needs Rex open, so on a fresh machine `dot` prints a note and needs a second run after first launch.
+
+## 2026-12-03: Rex matches the rest of the Warp setup
+- `rex/install.sh` also sets vertical tabs and activity notifications with sound (Warp: vertical_tabs, notifications). Rex already dims inactive panes by default (70% opacity), so that one is left at the default. Setting `inactive_panes.content_opacity value=0.7` explicitly stored 0.1 (a Rex bug), so don't script it.
+- zsh is in vi mode now (`bindkey -v`, KEYTIMEOUT=1, Ctrl-R kept), replacing Warp's input-editor vim mode; Rex hands input straight to zsh.
+- The "Light Theme could not be completed" toast came from a failed attempt to put the dark Synthgreen theme in Rex's light slot; it was harmless.
+- Kept Warp (cask, config, Claude plugin, claude() branches) as a fallback for now.
+- Revisit: the global ctrl-` drop-down (Warp dedicated window) maps to Rex's Quick Terminal, whose hotkey has to be set in Rex's shortcut settings by hand. Decide on Herdr vs Rex (comparison in that session's reply).
+
+## 2026-12-03: Herdr removed; Rex replaces it
+- Removed Herdr: Brewfile entry, `herdr/`, the third-party herdr skill (skills.txt), the herdr-ticket-campaign skill, its .gitignore entry, and the Claude SessionStart hook. `migrations/2026-12-03-remove-herdr.zsh` uninstalls the formula and herdr's Claude/Codex/pi integrations and drops links into the deleted files; delete the migration once every Mac has run it. ~/.config/herdr runtime state is left alone.
+- `rex/install.sh` runs `rex skill setup` (Rex's skill plus session hooks for Claude and Codex). `rex/init.lua` no longer talks about Herdr.
+- Why: Rex keeps agent sessions alive and resumable itself, and Herdr inside Rex nested two multiplexers. The ticket-campaign workflow was already switched off; it's in git history if it's ever ported to Rex (it needs agent start/prompt/wait, which Rex lacks).
+- `zsh/rex.zsh` rebuilds two Warp features: alias expansion on space, and an OSC 9 desktop notification when a command runs 30s or more (Rex only; skips interactive programs). Its precmd runs before starship's and returns the command's status, so starship's success/error prompt still works (checked: red after `false`, green after `true`).
+- Revisit: Rex's Quick Terminal hotkey (Warp's ctrl-` dropdown) can't be scripted; it's set by hand in Rex's shortcut editor.
+
+## 2026-12-03: Rex's Quick Terminal hotkey in dotfiles
+- Kevin recorded ctrl+` for Toggle Quick Terminal (Warp's dropdown) in Rex's shortcut editor. Rex saves recorded shortcuts to `~/Library/Application Support/com.superlogical.rex/Shortcuts/shortcuts.json`; that folder is now `rex/Shortcuts`, linked by `rex/install.sh`.
+- Why the folder and not the file: an app that saves by replacing its file would swap a file link for a plain file, as Warp did; a linked folder keeps the saves in the repo. init.lua bindings are a separate keymap layer and weren't shown to register system-wide hotkeys.
+- Revisit: after recording another shortcut in Rex, `git status` should show `rex/Shortcuts/shortcuts.json` changed. If it doesn't, Rex replaced the link.
+- Verified the same day: a test shortcut (ctrl+9) recorded in Rex landed in `rex/Shortcuts/shortcuts.json` through the folder link, so Rex's saves reach the repo. The test binding was then removed from the file.
