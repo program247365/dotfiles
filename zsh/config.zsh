@@ -36,6 +36,14 @@ setopt HIST_REDUCE_BLANKS
 #   like: git comm-[tab]
 setopt complete_aliases
 
+# Vim keys at the prompt (Warp's input editor had vim mode on). Must come
+# first: the bindings below then land in vi insert mode. KEYTIMEOUT=1 makes
+# Esc switch to normal mode without zsh's default 0.4s wait.
+bindkey -v
+KEYTIMEOUT=1
+# vi insert mode drops emacs mode's Ctrl-R history search; keep it.
+bindkey '^R' history-incremental-search-backward
+
 bindkey '^[^[[D' backward-word
 bindkey '^[^[[C' forward-word
 bindkey '^[[5D' beginning-of-line
