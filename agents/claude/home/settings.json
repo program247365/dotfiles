@@ -184,7 +184,8 @@
     "cc-plugin-you-should-know@builtin": true,
     "warp@claude-code-warp": true,
     "datadops@anthropic-plugin-directory": true,
-    "deskling@deskling": true
+    "deskling@deskling": true,
+    "aseprite@aseprite-ai-artist": true
   },
   "extraKnownMarketplaces": {
     "compound-engineering-plugin": {
@@ -215,6 +216,12 @@
       "source": {
         "source": "github",
         "repo": "program247365/deskling"
+      }
+    },
+    "aseprite-ai-artist": {
+      "source": {
+        "source": "github",
+        "repo": "with-pebbly/aseprite-ai-artist"
       }
     }
   },
