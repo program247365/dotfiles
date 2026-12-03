@@ -728,3 +728,12 @@
 - Why the folder and not the file: an app that saves by replacing its file would swap a file link for a plain file, as Warp did; a linked folder keeps the saves in the repo. init.lua bindings are a separate keymap layer and weren't shown to register system-wide hotkeys.
 - Revisit: after recording another shortcut in Rex, `git status` should show `rex/Shortcuts/shortcuts.json` changed. If it doesn't, Rex replaced the link.
 - Verified the same day: a test shortcut (ctrl+9) recorded in Rex landed in `rex/Shortcuts/shortcuts.json` through the folder link, so Rex's saves reach the repo. The test binding was then removed from the file.
+
+## 2026-12-03: Warp and Herdr to Rex, wrapped up
+- What changed
+  - Committed and pushed: Rex installer (`rex/`), zsh vi mode / alias expansion / long-command notifications (`zsh/rex.zsh`), Herdr removal plus its migration, Warp's Source Code Pro line, and the aseprite plugin settings as their own commit.
+- What we decided and why
+  - One commit per concern; the aseprite plugin is unrelated to the Rex move, so it went in separately.
+- What to revisit next time
+  - If ^9 still moves a tab to a new window, delete the test shortcut in Rex's shortcut editor so Rex doesn't save it back.
+  - Run `dot` on the other Macs (open Rex, then `dot` again for theme and font); delete `migrations/2026-12-03-remove-herdr.zsh` once all have run it.
