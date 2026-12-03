@@ -65,6 +65,7 @@ zoom_level = 100
 [appearance.text]
 font_size = 13.0
 notebook_font_size = 14.0
+font_name = "Source Code Pro"
 
 [appearance.icon]
 app_icon = "comets"
@@ -81,7 +82,7 @@ enabled = true
 [global_hotkey]
 
 [global_hotkey.dedicated_window]
-enabled = true
+enabled = false
 
 [global_hotkey.dedicated_window.settings]
 active_pin_position = "top"
