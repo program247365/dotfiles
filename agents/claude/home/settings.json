@@ -45,7 +45,6 @@
     "diagnose": "off",
     "find-skills": "off",
     "grill-me": "off",
-    "herdr": "off",
     "landing": "off",
     "notes-organize-tweets": "off",
     "quickmd": "off",
@@ -61,7 +60,6 @@
     "git-recon": "off",
     "grill-with-docs": "off",
     "handoff": "off",
-    "herdr-ticket-campaign": "off",
     "improve-codebase-architecture": "off",
     "plan-exit-review": "off",
     "prototype": "off",
@@ -108,12 +106,12 @@
     ],
     "SessionStart": [
       {
-        "matcher": "^(startup|resume|clear|compact|fork)$",
         "hooks": [
           {
             "type": "command",
-            "command": "bash '/Users/kevin/.claude/hooks/herdr-agent-state.sh' session",
-            "timeout": 10
+            "command": "[ ! -f '/Users/kevin/.claude/skills/impeccable/scripts/impeccable' ] || '/Users/kevin/.claude/skills/impeccable/scripts/impeccable' hook",
+            "timeout": 5,
+            "statusMessage": "Preparing build session"
           }
         ]
       },
@@ -121,9 +119,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -f '/Users/kevin/.claude/skills/impeccable/scripts/impeccable' ] || '/Users/kevin/.claude/skills/impeccable/scripts/impeccable' hook",
-            "timeout": 5,
-            "statusMessage": "Preparing build session"
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
+            "timeout": 5
           }
         ]
       }

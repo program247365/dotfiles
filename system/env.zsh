@@ -4,6 +4,6 @@ export EDITOR='nvim'
 export PATH="$ZSH/bin:$PATH"
 
 # Add ~/.local/bin to PATH — home of native single-binary installers
-# (Claude Code, uv, herdr, cursor-agent). Loaded after mise/path.zsh so these
+# (Claude Code, uv, cursor-agent). Loaded after mise/path.zsh so these
 # win over anything mise puts on PATH.
 export PATH="$HOME/.local/bin:$PATH"
