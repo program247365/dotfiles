@@ -49,6 +49,19 @@ if command -v rex >/dev/null 2>&1; then
   echo "  [ok] rex skill and agent hooks"
 fi
 
+# Quick Terminal (the ctrl+` dropdown): full-screen from the top, on the
+# active window's display, hidden from screen sharing. Rex has no actions for
+# these, so write its preferences; Rex reads them at launch. Width (100%),
+# transparency (40%) and pane style (Comfortable) are left at Rex's defaults,
+# which Rex doesn't store.
+defaults write com.superlogical.rex Workspace.quickTerminalDisplay -string withActiveWindow
+defaults write com.superlogical.rex Workspace.quickTerminalToolbarBehavior -string alwaysShow
+defaults write com.superlogical.rex Workspace.quickTerminalHidesDuringScreenSharing -bool true
+defaults write com.superlogical.rex Workspace.quickTerminalPin -string top
+defaults write com.superlogical.rex Workspace.quickTerminalPinHeightPercent -int 100
+defaults write com.superlogical.rex Workspace.quickTerminalStyle -string inherit
+echo "  [ok] quick terminal"
+
 # Theme and font live in the app's preferences and are set through the app,
 # so this part needs Rex running. Every step is safe to repeat.
 if ! command -v rex >/dev/null 2>&1 ||

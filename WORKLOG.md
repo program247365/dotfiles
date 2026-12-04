@@ -743,3 +743,8 @@
 - `rex/install.sh`'s theme and font step needs Remote Control on in Rex (Settings > General), not only Rex running. Without it the step fails with "Rex.app is not accepting actions".
 - An untracked reference file survived the Herdr removal in `agents/claude/home/skills/herdr-ticket-campaign/`. It moved to a Bear note, and the folder and its `~/.claude/skills` link were deleted.
 - Revisit: `rex/install.sh` could check for Remote Control and print a note instead of failing.
+
+## 2026-12-04: Rex Quick Terminal settings in dotfiles
+- `rex/install.sh` writes the Quick Terminal preferences with `defaults write com.superlogical.rex Workspace.quickTerminal*`: open on the active window's display, toolbar always shown, hidden during screen sharing, pinned to the top at 100% height, style inherit. Rex has no `client.setting.*` actions for these, and `defaults` works before Rex is first launched, so the step runs ahead of the "needs Rex running" exit.
+- Width (100%), transparency (40%) and pane style (Comfortable) aren't in Rex's preferences, so they're Rex's defaults and aren't scripted.
+- Revisit: if a later Quick Terminal change in Rex's settings doesn't show up in `defaults read com.superlogical.rex | grep quickTerminal`, Rex stores it under another key; find it before scripting it.
