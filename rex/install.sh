@@ -8,11 +8,10 @@ DOTFILES_REX="$HOME/.dotfiles/rex"
 REX_APP="/Applications/Rex.app"
 APPCAST="https://blob.superlogical.com/public/rex-app/stable/appcast.xml"
 THEME_NAME="Synthgreen Dark"   # Ghostty-format copy of warp/themes/synthgreen-dark.yaml
-FONT="Source Code Pro"          # Brewfile: font-source-code-pro
-# Source Code Pro has no Nerd Font icons (starship's git branch, etc.);
-# Rex draws missing glyphs from the fallback. Brewfile: font-fira-code-nerd-font
-FALLBACK_FONT="FiraCode Nerd Font Mono"
-FONT_SIZE=13                   # matches warp/settings.toml
+# The Nerd Font build carries starship's icons (git branch, etc.), so Rex
+# needs no fallback font.
+FONT="Hack Nerd Font Mono"   # Brewfile: font-hack-nerd-font
+FONT_SIZE=16
 
 . "$HOME/.dotfiles/script/link.sh"
 link "$DOTFILES_REX/init.lua" "$HOME/.config/rex/init.lua"
@@ -87,7 +86,6 @@ rex do client.setting.themes.dark.palette value="$THEME_NAME"
 rex do client.setting.interface.appearance.scheme value=dark
 rex do client.setting.terminal.typography.font value="$FONT"
 rex do client.setting.terminal.typography.size value="$FONT_SIZE"
-rex do client.setting.terminal.advanced_fonts.fallback_fonts value="$FALLBACK_FONT"
 
 # Carried over from warp/settings.toml: vertical tabs, and notifications with
 # sound. Warp's dimmed inactive panes are already Rex's default.

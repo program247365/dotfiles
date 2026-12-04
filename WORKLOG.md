@@ -748,3 +748,9 @@
 - `rex/install.sh` writes the Quick Terminal preferences with `defaults write com.superlogical.rex Workspace.quickTerminal*`: open on the active window's display, toolbar always shown, hidden during screen sharing, pinned to the top at 100% height, style inherit. Rex has no `client.setting.*` actions for these, and `defaults` works before Rex is first launched, so the step runs ahead of the "needs Rex running" exit.
 - Width (100%), transparency (40%) and pane style (Comfortable) aren't in Rex's preferences, so they're Rex's defaults and aren't scripted.
 - Revisit: if a later Quick Terminal change in Rex's settings doesn't show up in `defaults read com.superlogical.rex | grep quickTerminal`, Rex stores it under another key; find it before scripting it.
+
+## 2026-12-04: Rex font size 16
+- `rex/install.sh` sets Rex's terminal font size to 16 instead of 13, so it no longer matches Warp's `font_size = 13.0`; that comment was dropped. Warp's config was left as is.
+- Rex's font is now SauceCodePro Nerd Font Mono (Brewfile: `font-sauce-code-pro-nerd-font`, replacing `font-fira-code-nerd-font`). Homebrew's `font-source-code-pro` is a variable font whose faces macOS names "ExtraLight ...", and text looked wrong in Rex. The Nerd Font build is one static file per weight and carries starship's icons, so Rex's fallback font was cleared and the installer no longer sets one. `font-source-code-pro` stays for Warp.
+- Revisit: FiraCode stays installed on Macs that already have it (dropping it from the Brewfile doesn't uninstall it). If Rex's text still looks off, try Terminal Font Style = Regular.
+- Then compared 12 popular coding fonts (Nerd Font builds) in Rex and on an HTML page side by side; Kevin kept **Hack**. Brewfile has `font-hack-nerd-font` in place of `font-sauce-code-pro-nerd-font`, and `rex/install.sh` sets `Hack Nerd Font Mono`. The trial fonts were uninstalled.

@@ -69,7 +69,7 @@ cask 'discord'
 cask 'fantastical' # https://flexibits.com/fantastical
 cask 'figma'
 cask 'firefox'
-cask 'font-fira-code-nerd-font'
+cask 'font-hack-nerd-font'
 cask 'font-source-code-pro'
 cask 'font-source-sans-3' # Source Sans Pro was renamed upstream
 cask 'google-chrome'
