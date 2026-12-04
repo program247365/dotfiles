@@ -737,3 +737,9 @@
 - What to revisit next time
   - If ^9 still moves a tab to a new window, delete the test shortcut in Rex's shortcut editor so Rex doesn't save it back.
   - Run `dot` on the other Macs (open Rex, then `dot` again for theme and font); delete `migrations/2026-12-03-remove-herdr.zsh` once all have run it.
+
+## 2026-12-04: Rex hook refreshed; leftover Herdr skill files cleared
+- `rex skill setup` from the current Rex writes `--feature-session-naming=false` into the Claude session hook, so `settings.json` was updated to match (`rex skill status` had reported it `outdated`).
+- `rex/install.sh`'s theme and font step needs Remote Control on in Rex (Settings > General), not only Rex running. Without it the step fails with "Rex.app is not accepting actions".
+- An untracked reference file survived the Herdr removal in `agents/claude/home/skills/herdr-ticket-campaign/`. It moved to a Bear note, and the folder and its `~/.claude/skills` link were deleted.
+- Revisit: `rex/install.sh` could check for Remote Control and print a note instead of failing.
