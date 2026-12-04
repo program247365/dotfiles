@@ -754,3 +754,8 @@
 - Rex's font is now SauceCodePro Nerd Font Mono (Brewfile: `font-sauce-code-pro-nerd-font`, replacing `font-fira-code-nerd-font`). Homebrew's `font-source-code-pro` is a variable font whose faces macOS names "ExtraLight ...", and text looked wrong in Rex. The Nerd Font build is one static file per weight and carries starship's icons, so Rex's fallback font was cleared and the installer no longer sets one. `font-source-code-pro` stays for Warp.
 - Revisit: FiraCode stays installed on Macs that already have it (dropping it from the Brewfile doesn't uninstall it). If Rex's text still looks off, try Terminal Font Style = Regular.
 - Then compared 12 popular coding fonts (Nerd Font builds) in Rex and on an HTML page side by side; Kevin kept **Hack**. Brewfile has `font-hack-nerd-font` in place of `font-sauce-code-pro-nerd-font`, and `rex/install.sh` sets `Hack Nerd Font Mono`. The trial fonts were uninstalled.
+
+## 2026-12-04: Rex installer installs its font
+- On a Mac that hadn't run `brew bundle` since the Brewfile switched to Hack, `rex/install.sh` stopped at the font step ("Hack Nerd Font Mono isn't a value ... accepts"). Because of `set -e`, the size, vertical tabs and notifications after it were skipped too, so Rex stayed on Menlo 12.
+- `rex/install.sh` now installs `font-hack-nerd-font` (`FONT_CASK`) when it's missing. The step runs before the "needs Rex running" exit, so the font is installed even on a first run. The cask also stays in the Brewfile.
+- Revisit: the missing-font path wasn't tested end to end, because the font had already been installed by hand on this Mac.

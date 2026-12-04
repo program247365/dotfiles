@@ -10,7 +10,8 @@ APPCAST="https://blob.superlogical.com/public/rex-app/stable/appcast.xml"
 THEME_NAME="Synthgreen Dark"   # Ghostty-format copy of warp/themes/synthgreen-dark.yaml
 # The Nerd Font build carries starship's icons (git branch, etc.), so Rex
 # needs no fallback font.
-FONT="Hack Nerd Font Mono"   # Brewfile: font-hack-nerd-font
+FONT="Hack Nerd Font Mono"
+FONT_CASK=font-hack-nerd-font   # also in the Brewfile
 FONT_SIZE=16
 
 . "$HOME/.dotfiles/script/link.sh"
@@ -60,6 +61,14 @@ defaults write com.superlogical.rex Workspace.quickTerminalPin -string top
 defaults write com.superlogical.rex Workspace.quickTerminalPinHeightPercent -int 100
 defaults write com.superlogical.rex Workspace.quickTerminalStyle -string inherit
 echo "  [ok] quick terminal"
+
+# Rex rejects a font that isn't installed, so install its cask here rather
+# than rely on `brew bundle` having run since the Brewfile changed. This runs
+# before the "needs Rex running" exit so the font is in place either way.
+if ! brew list --cask "$FONT_CASK" >/dev/null 2>&1; then
+  brew install --cask "$FONT_CASK" >/dev/null
+  echo "  [ok] installed $FONT_CASK"
+fi
 
 # Theme and font live in the app's preferences and are set through the app,
 # so this part needs Rex running. Every step is safe to repeat.
