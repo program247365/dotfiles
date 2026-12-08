@@ -49,6 +49,8 @@ git clone -q "$repo" "$src/repo" || exit 1
     cp -pPR "$file" "$src/repo/$file"
   done
 ) || exit 1
+# The container user is not the owner; git writes some packs owner-only.
+chmod -R a+rX "$src"
 
 status=0
 for name in "${cases[@]}"; do

@@ -12,6 +12,14 @@ then
   source ~/.localrc
 fi
 
+# A file name carries the OS it loads on: aliases.zsh loads everywhere,
+# aliases.darwin.zsh and aliases.linux.zsh on one OS.
+case "$OSTYPE" in
+  darwin*) dotfiles_os=darwin ;;
+  linux*) dotfiles_os=linux ;;
+  *) dotfiles_os=other ;;
+esac
+
 # all of our zsh files - but exclude any install or set-defaults files
 typeset -U config_files
 config_files=($ZSH/*/*.zsh)
@@ -19,6 +27,10 @@ config_files=($ZSH/*/*.zsh)
 # Explicitly filter out install.zsh, set-defaults.zsh, and migration files to prevent accidental sourcing
 filtered_files=()
 for file in $config_files; do
+  # Skip another OS's files
+  if [[ "$file" == *.(darwin|linux).zsh && "$file" != *.$dotfiles_os.zsh ]]; then
+    continue
+  fi
   # Skip any file with install.zsh, set-defaults.zsh, or migrations in the path
   if [[ "$file" != *"install.zsh"* && "$file" != *"set-defaults.zsh"* && "$file" != *"migrations/"* ]]; then
     filtered_files+=("$file")
@@ -26,14 +38,14 @@ for file in $config_files; do
 done
 config_files=("${filtered_files[@]}")
 
-# load the path files
-for file in ${(M)config_files:#*/path.zsh}
+# load the path files (path.zsh, path.<os>.zsh)
+for file in ${(M)config_files:#*/path(|.$dotfiles_os).zsh}
 do
   source "$file"
 done
 
 # load everything but the path and completion files
-for file in ${${config_files:#*/path.zsh}:#*/completion.zsh}
+for file in ${${config_files:#*/path(|.$dotfiles_os).zsh}:#*/completion(|.$dotfiles_os).zsh}
 do
   source "$file"
 done
@@ -43,13 +55,14 @@ autoload -U compinit
 compinit
 
 # load every completion after autocomplete loads
-for file in ${(M)config_files:#*/completion.zsh}
+for file in ${(M)config_files:#*/completion(|.$dotfiles_os).zsh}
 do
   source "$file"
 done
 
 unset config_files
 unset filtered_files
+unset dotfiles_os
 
 # Better history
 # Credits to https://coderwall.com/p/jpj_6q/zsh-better-history-searching-with-arrow-keys
@@ -62,13 +75,13 @@ bindkey "^[[B" down-line-or-beginning-search # Down
 
 ## My custom things for things that are installed
 # https://starship.rs/guide/
-eval "$(starship init zsh)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
 
 # my custom bin files I may use a lot
 export PATH="$HOME/.kevin/bin:$PATH"
 
 # https://github.com/ajeetdsouza/zoxide
-eval "$(zoxide init zsh)"
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 
 # https://github.com/canop/broot
 if [[ -f "$HOME/.config/broot/launcher/bash/br" ]]; then
@@ -76,10 +89,10 @@ if [[ -f "$HOME/.config/broot/launcher/bash/br" ]]; then
 fi
 
 # bun completions
-[ -s "/Users/kevin/.bun/_bun" ] && source "/Users/kevin/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # bun
-export BUN_INSTALL="$HOME/.bun"
+export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
 # Source local zshrc if it exists
@@ -92,7 +105,13 @@ export PATH="$HOME/bin:$PATH"
 export PORTLESS_TLD=localhost
 
 # pnpm
-export PNPM_HOME="/Users/kevin/Library/pnpm"
+if [[ -z "$PNPM_HOME" ]]; then
+  if [[ "$OSTYPE" == darwin* ]]; then
+    export PNPM_HOME="$HOME/Library/pnpm"
+  else
+    export PNPM_HOME="$HOME/.local/share/pnpm"
+  fi
+fi
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;

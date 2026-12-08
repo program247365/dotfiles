@@ -1,4 +1,10 @@
-export EDITOR='nvim'
+if (( $+commands[nvim] )); then
+  export EDITOR='nvim'
+elif (( $+commands[vim] )); then
+  export EDITOR='vim'
+else
+  export EDITOR='vi'
+fi
 
 # Add dotfiles bin/ to PATH for scripts like fresh
 export PATH="$ZSH/bin:$PATH"
