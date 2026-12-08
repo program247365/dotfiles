@@ -788,7 +788,8 @@
   - Root `install.sh` is the unattended entry point: it links `~/.dotfiles` to the clone when needed and runs `dot` with stdin closed.
   - zsh config loads with nothing on stderr on a bare Ubuntu: tool inits and the eza/nvim aliases are guarded, `EDITOR` falls back, `BUN_INSTALL` and `PNPM_HOME` keep a value the environment set, and the Mac-only aliases, Xcode functions and `QMD_LLAMA_GPU` moved to `*.darwin.zsh`.
   - On Linux, `zsh/install.linux.sh` adds one line to `~/.bashrc` that hands interactive shells to zsh (`zsh/handoff.bash`); `DOTFILES_NO_ZSH=1` turns it off.
-  - Git: a box's own `~/.gitconfig` becomes `~/.gitconfig.local`, which the tracked gitconfig now includes last. The pager and editor are `bin/git-pager` and `bin/git-editor`, which fall back when delta or nvim is missing. On Linux the dotfiles checkout gets the personal identity in its own config.
+  - Git: on Linux `~/.gitconfig` is not linked. It stays the box's own file and gets an include of the tracked gitconfig at its top, so the box's identity and credential helper win and `git config --global` there never writes into this public repo (the first version moved the file to `~/.gitconfig.local` and linked over it, which sent later global writes into the tracked file). The tracked gitconfig now includes `~/.gitconfig.local` last. The pager and editor are `bin/git-pager` and `bin/git-editor`, which fall back when delta or nvim is missing. On Linux the dotfiles checkout gets the personal identity in its own config.
+  - `macos/set-defaults.zsh` creates `~/.hushlogin`, so new terminal windows don't print "Last login". Nothing in the dotfiles had set this before.
   - `make check`: a syntax pass over every tracked shell file, then eight install cases in Ubuntu 24.04 containers (`test/linux/`).
   - From the branch review: `bash -ic 'command'` on a terminal runs its command instead of becoming zsh, a zsh that cannot start no longer ends the session, and `install.sh` says so when `~/.dotfiles` is a different checkout than the clone it was run from.
 - What we decided and why
@@ -801,5 +802,4 @@
   - Phase 2: install zsh (when sudo allows) and starship, zoxide, delta and fzf on Linux, and re-ensure them per machine at first login.
   - On a box without `gh`, the tracked github.com credential helper prints `gh: not found` before the machine's own helper answers. Guard it when phase 2 touches git.
   - The zshrc still sources `script/custom_dirs.zsh` at every shell start.
-  - On a Linux box `~/.gitconfig` is a link into this repo, so anything there that runs `git config --global` writes into the tracked `git/gitconfig.symlink`. Check `git status` before committing from a box until that is closed.
   - The real `dot` was not run on the Mac from this branch (it was built in a worktree); run it once after merging and open a new terminal.

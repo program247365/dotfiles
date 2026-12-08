@@ -25,8 +25,10 @@ don't add a `CLAUDE.md` at the root, or Claude stops reading this one.
 - Linux: bash stays the login shell and nothing changes it. `zsh/install.linux.sh`
   keeps one line at the end of `~/.bashrc` that sources `zsh/handoff.bash`,
   which turns an interactive shell into zsh when zsh is installed.
-  `DOTFILES_NO_ZSH=1` turns that off. A box's own `~/.gitconfig` becomes
-  `~/.gitconfig.local`, which the tracked gitconfig includes last.
+  `DOTFILES_NO_ZSH=1` turns that off. `~/.gitconfig` is not linked there: it stays the
+  box's own file and `git/install.linux.sh` puts an include of the tracked
+  gitconfig at its top, so `git config --global` on a box never writes into
+  this repo.
 - `test/linux/`: the container cases behind `make check` (`cases/*.sh`, one
   behaviour each, run in Ubuntu 24.04 as a non-root user).
 - `*/*.symlink` files are linked into `$HOME` as dotfiles by `script/install`

@@ -31,14 +31,15 @@ terminal attached. If the repo was cloned somewhere else, it links
 
 What it does:
 
-- Links the zsh config, gitconfig, gitignore and starship config.
+- Links the zsh config, gitignore and starship config.
 - Adds one line to the end of `~/.bashrc`. bash stays the login shell; an
   interactive shell on a terminal then becomes zsh, if zsh is installed.
   Scripts and `ssh host command` stay in bash. To stay in bash everywhere,
   set `DOTFILES_NO_ZSH=1` before bash starts.
-- Keeps the box's own git settings: an existing `~/.gitconfig` becomes
-  `~/.gitconfig.local`, and its identity and credential helper still apply.
-  Commits in `~/.dotfiles` itself use the personal identity.
+- Keeps the box's own git settings: `~/.gitconfig` stays the box's file and
+  gets an include of the dotfiles gitconfig at the top, so its identity and
+  credential helper still apply and `git config --global` keeps writing
+  there. Commits in `~/.dotfiles` itself use the personal identity.
 
 What it does not do yet: install zsh, starship, zoxide or any other tool, or
 set up the coding agents. The shell config uses each tool only when it is
