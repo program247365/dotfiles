@@ -760,6 +760,28 @@
 - `rex/install.sh` now installs `font-hack-nerd-font` (`FONT_CASK`) when it's missing. The step runs before the "needs Rex running" exit, so the font is installed even on a first run. The cask also stays in the Brewfile.
 - Revisit: the missing-font path wasn't tested end to end, because the font had already been installed by hand on this Mac.
 
+## 2026-12-08: Starship prompt rebuilt as a powerline bar
+- `starship/config/starship.toml` is new: a two-line powerline prompt (bar on the first line, arrow on the second) using a `synthgreen` palette taken from Rex's Synthgreen Dark theme. Segments: neon green (OS, user, hostname over ssh), pink (directory), lavender (git), blue (language versions), dark purple (docker, conda, pixi), then the clock.
+- Tried the Catppuccin Powerline and Gruvbox Rainbow presets side by side in Rex panes first. Neither palette suited the theme's purple-navy background, so the layout is Gruvbox Rainbow's with the theme's own colors. Of four color orders, Kevin picked the one that puts green's complement (pink) second and then cools and darkens into the background.
+- Dropped from the old prompt: always-on hostname, battery, AWS profile and package version. Command duration shows as "took 3s" after the bar for commands over 2s; starship's own notification stays off because `zsh/rex.zsh` already sends one.
+- Revisit: the bar needs a Nerd Font, so it will show boxes in a terminal without one. Add `$aws` back to `format` if the profile is missed.
+
+## 2026-12-08: repo-report skill
+- New own skill `agents/claude/home/skills/repo-report/`: reviews every git repo on a machine and writes one HTML report. `scripts/collect.py` gathers git state (fetching first), GitHub PRs, issues and CI runs, TODO and WORKLOG notes and recent Claude sessions, and decides each repo's state, filter tags and fact sentences by rule. `scripts/render.py` fills `template.html`, including the clickable filters on the four numbers at the top.
+- Decided: the agent writes only a small notes file (lede, priorities, per-repo loose ends, patterns). Counts, tags and states come from the scripts, so two runs agree and the digest costs about 8k tokens instead of several raw dumps. Without a notes file the report still renders from facts alone.
+- Decided: the skill fetches before comparing with the remote. The first hand-made report skipped that and missed two repos that were behind and one that had diverged.
+- Decided: `--skip` keeps a project's transcripts unread, for projects whose data must not reach a session.
+- Revisit: not linked into `~/.claude/skills` yet (run `dot` after review). The scripts were run on one Mac; the skill has not been run end to end from a fresh session. Only Claude transcripts are read, not Codex or pi. The red/amber rules are stricter than a human pass (any modified file is red).
+
+## 2026-12-08: Starship bar colors muted
+- After seeing the new prompt in a real shell, Kevin asked for it quieter. The four bar colors in `starship/config/starship.toml` are each blended 22% toward the theme background `#262335` (green `#08cf57`, pink `#cf77d1`, lavender `#ababd2`, blue `#89aed2`). Blending toward the background instead of grey keeps the hues clean.
+- The prompt arrow keeps the full neon `#00ff61` (palette key `accent`) so it still matches the cursor; the first segment uses the new `green` key.
+- Revisit: the clock text shares the muted lavender, so it's slightly dimmer than before. Give it its own key if it's hard to read.
+
+## 2026-12-08: herdr migration made executable
+- `migrations/2026-12-03-remove-herdr.zsh` was committed as 100644, so `dot` failed it with "Permission denied" and carried on. Mode is now 100755, matching the other migrations.
+- Revisit: the migration itself has not run yet; the next `dot` runs it (stops the herdr server, removes its hooks, uninstalls the formula).
+
 ## 2026-12-08: Linux support, phase 1
 - What changed
   - A file name now carries the OS it runs on: `install.sh` and `*.zsh` run everywhere, `install.darwin.sh` / `install.linux.sh` and `*.darwin.zsh` / `*.linux.zsh` on one. The 17 Mac-only installers and the three migrations took the `darwin` suffix; `git` and `starship` run on both. `script/install`, `bin/dot` (now bash) and the zshrc loader follow the rule.
@@ -767,7 +789,8 @@
   - zsh config loads with nothing on stderr on a bare Ubuntu: tool inits and the eza/nvim aliases are guarded, `EDITOR` falls back, `BUN_INSTALL` and `PNPM_HOME` keep a value the environment set, and the Mac-only aliases, Xcode functions and `QMD_LLAMA_GPU` moved to `*.darwin.zsh`.
   - On Linux, `zsh/install.linux.sh` adds one line to `~/.bashrc` that hands interactive shells to zsh (`zsh/handoff.bash`); `DOTFILES_NO_ZSH=1` turns it off.
   - Git: a box's own `~/.gitconfig` becomes `~/.gitconfig.local`, which the tracked gitconfig now includes last. The pager and editor are `bin/git-pager` and `bin/git-editor`, which fall back when delta or nvim is missing. On Linux the dotfiles checkout gets the personal identity in its own config.
-  - `make check`: a syntax pass over every tracked shell file, then seven install cases in Ubuntu 24.04 containers (`test/linux/`).
+  - `make check`: a syntax pass over every tracked shell file, then eight install cases in Ubuntu 24.04 containers (`test/linux/`).
+  - From the branch review: `bash -ic 'command'` on a terminal runs its command instead of becoming zsh, a zsh that cannot start no longer ends the session, and `install.sh` says so when `~/.dotfiles` is a different checkout than the clone it was run from.
 - What we decided and why
   - OS in the file name instead of guards inside scripts: `ls` shows what runs where, and it extends the existing name conventions (`*.symlink`, `path.zsh`).
   - bash stays the login shell and hands off, so zsh inherits what the machine sets in `/etc/profile.d` and nothing touches `chsh`.
@@ -778,3 +801,5 @@
   - Phase 2: install zsh (when sudo allows) and starship, zoxide, delta and fzf on Linux, and re-ensure them per machine at first login.
   - On a box without `gh`, the tracked github.com credential helper prints `gh: not found` before the machine's own helper answers. Guard it when phase 2 touches git.
   - The zshrc still sources `script/custom_dirs.zsh` at every shell start.
+  - On a Linux box `~/.gitconfig` is a link into this repo, so anything there that runs `git config --global` writes into the tracked `git/gitconfig.symlink`. Check `git status` before committing from a box until that is closed.
+  - The real `dot` was not run on the Mac from this branch (it was built in a worktree); run it once after merging and open a new terminal.

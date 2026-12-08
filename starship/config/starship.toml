@@ -1,88 +1,209 @@
-add_newline = false
+"$schema" = 'https://starship.rs/config-schema.json'
+
 command_timeout = 3000
 
-## FIRST LINE/ROW: Info & Status
-# First param ─┌
+format = """
+[](green)\
+$os\
+$username\
+$hostname\
+[ ](bg:green)\
+[](bg:pink fg:green)\
+$directory\
+[](fg:pink bg:lavender)\
+$git_branch\
+$git_status\
+[](fg:lavender bg:blue)\
+$c\
+$cpp\
+$rust\
+$golang\
+$nodejs\
+$bun\
+$php\
+$java\
+$kotlin\
+$haskell\
+$python\
+[](fg:blue bg:surface2)\
+$docker_context\
+$conda\
+$pixi\
+[](fg:surface2 bg:surface)\
+$time\
+[ ](fg:surface)\
+$cmd_duration\
+$line_break$character"""
+
+palette = 'synthgreen'
+
+[palettes.synthgreen]
+base = '#262335'
+surface = '#3a3650'
+surface2 = '#4d4869'
+pink = '#cf77d1'
+coral = '#ff8272'
+blue = '#89aed2'
+lavender = '#ababd2'
+accent = '#00ff61'
+green = '#08cf57'
+
+[os]
+disabled = false
+style = "bg:green fg:base"
+
+[os.symbols]
+Windows = "󰍲 "
+Ubuntu = "󰕈 "
+SUSE = " "
+Raspbian = "󰐿 "
+Mint = "󰣭 "
+Macos = "󰀵 "
+Manjaro = " "
+Linux = "󰌽 "
+Gentoo = "󰣨 "
+Fedora = "󰣛 "
+Alpine = " "
+Amazon = " "
+Android = " "
+AOSC = " "
+Arch = "󰣇 "
+Artix = "󰣇 "
+EndeavourOS = " "
+CentOS = " "
+Debian = "󰣚 "
+Redhat = "󱄛 "
+RedHatEnterprise = "󱄛 "
+Pop = " "
+
 [username]
-style_user = "fg:#ff9823"
-style_root = "white"
-format = " [╭─$user]($style)[@](bold yellow)"
-disabled = false
 show_always = true
+style_user = "bg:green fg:base"
+style_root = "bg:green fg:base"
+format = '[$user]($style)'
 
-# Second param
-[hostname]
-format = "[$hostname]($style) in "
-style = "bold dimmed green"
-trim_at = "."
-ssh_only = false
-disabled = false
-
-# Third param
 [directory]
-style = "purple"
-truncation_length = 0
-truncate_to_repo = true
-truncation_symbol = "repo: "
+style = "fg:base bg:pink"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
 
-# Before all the version info (python, nodejs, php, etc.)
-[git_status]
-style = "white"
-ahead = "⇡${count}"
-diverged = "⇕⇡${ahead_count}⇣${behind_count}"
-behind = "⇣${count}"
-deleted = "x"
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = "󰝚 "
+"Pictures" = " "
+"Developer" = "󰲋 "
 
-# Last param in the first line/row
-[cmd_duration]
-min_time = 1
-format = "took [$duration]($style)"
-disabled = false
-
-[battery]
-full_symbol = "🔋"
-charging_symbol = "⚡️"
-discharging_symbol = "💀"
-
-[[battery.display]]  # "bold red" style when capacity is between 0% and 10%
-threshold = 10
-style = "bold red"
-
-[[battery.display]]  # "bold yellow" style when capacity is between 10% and 30%
-threshold = 30
-style = "bold yellow"
-
-# env variable
-[env_var]
-variable = "SHELL"
-default = "unknown shell"
-
-[docker_context]
-format = "via [🐋 $context](blue bold)"
-
-# [cmd_duration]
-# disabled = true
-
-[aws]
-format = "on [$symbol$profile]($style) "
-style = "bold cyan"
-symbol = "🅰 "
-
-[aws.region_aliases]
-us-east-1 = "est-1"
-
-# Git
 [git_branch]
-style = "fg:white bg:black"
+symbol = ""
+style = "bg:lavender"
+format = '[[ $symbol $branch ](fg:base bg:lavender)]($style)'
 
-# Language Environments
-[package]
-style = "bold fg:#5E5E5E"
+[git_status]
+style = "bg:lavender"
+format = '[[($all_status$ahead_behind )](fg:base bg:lavender)]($style)'
 
 [nodejs]
-style = "bold fg:#5E5E5E"
-symbol = "[⬢](bold green) "
+symbol = ""
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:base bg:blue)]($style)'
+
+[bun]
+symbol = ""
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:base bg:blue)]($style)'
+
+[c]
+symbol = " "
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:base bg:blue)]($style)'
+
+[cpp]
+symbol = " "
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:base bg:blue)]($style)'
 
 [rust]
-symbol="🦀 "
-format = "[$symbol](red bold)"
+symbol = ""
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:base bg:blue)]($style)'
+
+[golang]
+symbol = ""
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:base bg:blue)]($style)'
+
+[php]
+symbol = ""
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:base bg:blue)]($style)'
+
+[java]
+symbol = ""
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:base bg:blue)]($style)'
+
+[jj_bookmark]
+symbol = ""
+style = "bg:lavender"
+format = '[[ $symbol $bookmark(@$remote)$diverged( \\(+$overflow_count others\\)) ](fg:base bg:lavender)]($style)'
+
+[jj_status]
+style = "bg:lavender"
+format = '[[($all )](fg:base bg:lavender)]($style)'
+
+[kotlin]
+symbol = ""
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:base bg:blue)]($style)'
+
+[haskell]
+symbol = ""
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:base bg:blue)]($style)'
+
+[python]
+symbol = ""
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:base bg:blue)]($style)'
+
+[docker_context]
+symbol = ""
+style = "bg:surface2"
+format = '[[ $symbol( $context) ](fg:lavender bg:surface2)]($style)'
+
+[conda]
+style = "bg:surface2"
+format = '[[ $symbol( $environment) ](fg:lavender bg:surface2)]($style)'
+
+[pixi]
+style = "bg:surface2"
+format = '[[ $symbol( $version)( $environment) ](fg:lavender bg:surface2)]($style)'
+
+[time]
+disabled = false
+time_format = "%R"
+style = "bg:surface"
+format = '[[  $time ](fg:lavender bg:surface)]($style)'
+
+[hostname]
+style = "bg:green fg:base"
+format = '[@$hostname]($style)'
+
+[cmd_duration]
+min_time = 2000
+style = "fg:lavender"
+format = '[took $duration]($style)'
+
+[line_break]
+disabled = false
+
+[character]
+disabled = false
+success_symbol = '[](bold fg:accent)'
+error_symbol = '[](bold fg:coral)'
+vimcmd_symbol = '[](bold fg:accent)'
+vimcmd_replace_one_symbol = '[](bold fg:pink)'
+vimcmd_replace_symbol = '[](bold fg:pink)'
+vimcmd_visual_symbol = '[](bold fg:lavender)'
