@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 #
 # dot
 #
@@ -7,8 +7,8 @@
 
 set -e
 
-parentDirectory="$(cd "$( dirname "${ZSH_SOURCE[0]}" )" && pwd -P)"
-dotfilesDirectory="$(cd "$( dirname "$parentDirectory" )" && pwd -P)"
+dotfilesDirectory="$HOME/.dotfiles"
+os="$(uname -s | tr '[:upper:]' '[:lower:]')"
 
 displayUsageAndExit() {
 	echo "dot -- dotfiles management"
@@ -47,29 +47,40 @@ export ZSH=$HOME/.dotfiles
 # Create ~/.kevin dirs (code, screenshots, ...) before anything points at them
 sh $ZSH/script/custom_dirs.zsh
 
-# Set macOS defaults
-$ZSH/macos/set-defaults.zsh
+if [ "$os" = darwin ]; then
+	# Set macOS defaults
+	$ZSH/macos/set-defaults.zsh
 
-# Install homebrew
-$ZSH/homebrew/install.zsh 2>&1
+	# Install homebrew
+	$ZSH/homebrew/install.zsh 2>&1
 
-# homebrew/install.zsh updates brew but runs in its own process, so put brew
-# on this shell's PATH (a fresh machine has no ~/.zprofile entry loaded yet).
-eval "$(/opt/homebrew/bin/brew shellenv)"
+	# homebrew/install.zsh updates brew but runs in its own process, so put brew
+	# on this shell's PATH (a fresh machine has no ~/.zprofile entry loaded yet).
+	eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
 
 # Install software; keep going to migrations even if an installer failed
 echo "› $ZSH/script/install"
 install_status=0
 $ZSH/script/install || install_status=$?
 
-# Run migrations
+# Run migrations: unsuffixed ones everywhere, *.darwin.zsh and *.linux.zsh on
+# that OS only.
 echo "› Running migrations"
-for script in "$ZSH/migrations"/*.zsh; do
-	if [ -f "$script" ]; then
+if command -v zsh >/dev/null 2>&1; then
+	for script in "$ZSH/migrations"/*.zsh; do
+		[ -f "$script" ] || continue
+		case "$script" in
+			*.darwin.zsh|*.linux.zsh)
+				case "$script" in *".$os.zsh") ;; *) continue ;; esac
+				;;
+		esac
 		echo "  Running migration: $(basename "$script")"
 		"$script" || { echo "  migration failed: $(basename "$script")"; install_status=1; }
-	fi
-done
+	done
+else
+	echo "  zsh not installed; skipping migrations"
+fi
 
 # Rebuild kit index after install/upgrade
 echo "› kit index"
