@@ -765,3 +765,8 @@
 - Tried the Catppuccin Powerline and Gruvbox Rainbow presets side by side in Rex panes first. Neither palette suited the theme's purple-navy background, so the layout is Gruvbox Rainbow's with the theme's own colors. Of four color orders, Kevin picked the one that puts green's complement (pink) second and then cools and darkens into the background.
 - Dropped from the old prompt: always-on hostname, battery, AWS profile and package version. Command duration shows as "took 3s" after the bar for commands over 2s; starship's own notification stays off because `zsh/rex.zsh` already sends one.
 - Revisit: the bar needs a Nerd Font, so it will show boxes in a terminal without one. Add `$aws` back to `format` if the profile is missed.
+
+## 2026-12-08: Starship bar colors muted
+- After seeing the new prompt in a real shell, Kevin asked for it quieter. The four bar colors in `starship/config/starship.toml` are each blended 22% toward the theme background `#262335` (green `#08cf57`, pink `#cf77d1`, lavender `#ababd2`, blue `#89aed2`). Blending toward the background instead of grey keeps the hues clean.
+- The prompt arrow keeps the full neon `#00ff61` (palette key `accent`) so it still matches the cursor; the first segment uses the new `green` key.
+- Revisit: the clock text shares the muted lavender, so it's slightly dimmer than before. Give it its own key if it's hard to read.

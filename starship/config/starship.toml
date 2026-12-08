@@ -3,12 +3,12 @@
 command_timeout = 3000
 
 format = """
-[](accent)\
+[](green)\
 $os\
 $username\
 $hostname\
-[ ](bg:accent)\
-[](bg:pink fg:accent)\
+[ ](bg:green)\
+[](bg:pink fg:green)\
 $directory\
 [](fg:pink bg:lavender)\
 $git_branch\
@@ -41,15 +41,16 @@ palette = 'synthgreen'
 base = '#262335'
 surface = '#3a3650'
 surface2 = '#4d4869'
-pink = '#ff8ffd'
+pink = '#cf77d1'
 coral = '#ff8272'
-blue = '#a5d5fe'
-lavender = '#d0d1fe'
+blue = '#89aed2'
+lavender = '#ababd2'
 accent = '#00ff61'
+green = '#08cf57'
 
 [os]
 disabled = false
-style = "bg:accent fg:base"
+style = "bg:green fg:base"
 
 [os.symbols]
 Windows = "󰍲 "
@@ -77,8 +78,8 @@ Pop = " "
 
 [username]
 show_always = true
-style_user = "bg:accent fg:base"
-style_root = "bg:accent fg:base"
+style_user = "bg:green fg:base"
+style_root = "bg:green fg:base"
 format = '[$user]($style)'
 
 [directory]
@@ -187,7 +188,7 @@ style = "bg:surface"
 format = '[[  $time ](fg:lavender bg:surface)]($style)'
 
 [hostname]
-style = "bg:accent fg:base"
+style = "bg:green fg:base"
 format = '[@$hostname]($style)'
 
 [cmd_duration]
