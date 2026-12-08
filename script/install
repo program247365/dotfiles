@@ -6,6 +6,10 @@ set -e
 
 cd "$(dirname "$0")"/..
 
+# A file name carries the OS it runs on: install.sh runs everywhere,
+# install.darwin.sh and install.linux.sh on one OS.
+os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+
 # Toolchain first: mise provides node, pnpm, python and bun for the rest.
 export PATH="$HOME/.local/share/mise/shims:$PATH"
 failed=()
@@ -18,17 +22,22 @@ for symlink in */*.symlink; do
   link "$PWD/$symlink" "$HOME/.$name"
 done
 
-run ./mise/install.sh
-run ./node/install.sh
+if [ "$os" = darwin ]; then
+  run ./mise/install.darwin.sh
+  run ./node/install.darwin.sh
+fi
 
 # Everything else, sorted so the order is deterministic. One failing
 # installer must not stop the rest, so failures are collected and reported.
 # The list is read on fd 3: installers that read stdin (ssh -T in
-# keeper-cli) would otherwise swallow the remaining entries.
+# keeper-cli) would otherwise swallow the remaining entries. Hidden
+# top-level directories (.worktrees holds other checkouts) are not searched,
+# and neither is the root install.sh, which runs dot, which runs this.
 while read -r installer <&3; do
   run "$installer"
-done 3< <(find . -name install.sh -not -path '*/node_modules/*' \
-  -not -path './mise/*' -not -path './node/*' | sort)
+done 3< <(find . \( -name install.sh -o -name "install.$os.sh" \) \
+  -not -path './install.sh' -not -path './.*' -not -path '*/node_modules/*' \
+  -not -path './mise/install.darwin.sh' -not -path './node/install.darwin.sh' | sort)
 
 if [ ${#failed[@]} -gt 0 ]; then
   echo "› installers failed (fix, then re-run dot):"

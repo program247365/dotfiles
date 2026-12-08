@@ -1,3 +1,3 @@
 -- Rex configuration. No custom key bindings yet; cmd+k keeps Rex's default,
 -- the session picker (session.switch). Appearance (theme, font, layout) is
--- app preferences, set by rex/install.sh.
+-- app preferences, set by rex/install.darwin.sh.

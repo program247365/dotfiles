@@ -12,7 +12,7 @@ You have full access to the user's Bear notes via `bearcli`, Bear's official CLI
 `bearcli` ships inside the Bear app bundle. The dotfiles install script symlinks it onto PATH:
 
 ```bash
-~/.dotfiles/tools/bearcli/install.sh
+~/.dotfiles/tools/bearcli/install.darwin.sh
 ```
 
 Verify: `bearcli list -n 1 --format json` should return a note row.

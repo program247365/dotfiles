@@ -14,7 +14,7 @@ The goal is the same across agents:
 agents/
 ├── README.md
 ├── claude/
-│   ├── install.sh
+│   ├── install.darwin.sh
 │   ├── statusline.sh
 │   ├── skills.txt
 │   ├── home/
@@ -28,12 +28,12 @@ agents/
 │       ├── settings.local.json
 │       └── skills/
 ├── codex/
-│   ├── install.sh
+│   ├── install.darwin.sh
 │   ├── generate-agents-md.sh
 │   └── skills/
 │       └── README.md
 ├── pi/
-│   ├── install.sh
+│   ├── install.darwin.sh
 │   ├── README.md
 │   └── home/
 │       ├── settings.json
@@ -41,7 +41,7 @@ agents/
 │       ├── extensions/
 │       └── auth.json.example
 └── philosophy/
-    ├── install.sh
+    ├── install.darwin.sh
     └── SOFTWARE_ENGINEERING.md
 ```
 
@@ -56,10 +56,10 @@ Run all installers in this repo:
 Or run only agent installers:
 
 ```bash
-sh ~/.dotfiles/agents/claude/install.sh
-sh ~/.dotfiles/agents/codex/install.sh
-sh ~/.dotfiles/agents/pi/install.sh
-sh ~/.dotfiles/agents/philosophy/install.sh
+sh ~/.dotfiles/agents/claude/install.darwin.sh
+sh ~/.dotfiles/agents/codex/install.darwin.sh
+sh ~/.dotfiles/agents/pi/install.darwin.sh
+sh ~/.dotfiles/agents/philosophy/install.darwin.sh
 ```
 
 ## Shared Philosophy
@@ -68,13 +68,13 @@ Canonical source:
 
 - `agents/philosophy/SOFTWARE_ENGINEERING.md`
 
-`agents/philosophy/install.sh` links this file to:
+`agents/philosophy/install.darwin.sh` links this file to:
 
 - `~/.dotfiles/SOFTWARE_ENGINEERING.md`
 - `~/.claude/SOFTWARE_ENGINEERING.md`
 - `~/.codex/SOFTWARE_ENGINEERING.md`
 
-It also follows a future-friendly convention: any agent folder under `agents/<name>/` that has an `install.sh` gets a linked `~/.<name>/SOFTWARE_ENGINEERING.md`.
+It also follows a future-friendly convention: any agent folder under `agents/<name>/` that has an `install.sh` or `install.darwin.sh` gets a linked `~/.<name>/SOFTWARE_ENGINEERING.md`.
 
 ## How Instructions Load
 
@@ -119,7 +119,7 @@ by `agents/codex/generate-agents-md.sh`.
   ~/.dotfiles/agents/codex/generate-agents-md.sh
   ```
 
-  `dot` also regenerates it (via `agents/codex/install.sh`).
+  `dot` also regenerates it (via `agents/codex/install.darwin.sh`).
 - A hand-written `~/.codex/AGENTS.md` (no marker) is moved to
   `AGENTS.md.bak.<timestamp>` rather than overwritten.
 - `tool-use.md` is left out because it names Claude Code tools (Grep, Glob,
@@ -127,7 +127,7 @@ by `agents/codex/generate-agents-md.sh`.
 
 ### Upgrading an existing machine
 
-`dot` runs `migrations/2026-10-19-agents-md-project-instructions.zsh`, which
+`dot` runs `migrations/2026-10-19-agents-md-project-instructions.darwin.zsh`, which
 is safe to re-run:
 
 - replaces an old `~/.dotfiles/AGENTS.md` symlink with the committed file;
@@ -136,7 +136,7 @@ is safe to re-run:
   symlink to a file that was never committed);
 - runs `claude update` if Claude Code is older than 2.1.277.
 
-`agents/pi/install.sh` removes the old, dangling `~/.pi/agent/AGENTS.md` link.
+`agents/pi/install.darwin.sh` removes the old, dangling `~/.pi/agent/AGENTS.md` link.
 
 ### Check what loaded
 
@@ -147,7 +147,7 @@ is safe to re-run:
 
 ## Claude Setup
 
-`agents/claude/install.sh` manages:
+`agents/claude/install.darwin.sh` manages:
 
 - `~/.claude/CLAUDE.md` -> `~/.dotfiles/agents/claude/home/CLAUDE.md`
 - `~/.claude/settings.json` -> `~/.dotfiles/agents/claude/home/settings.json`
@@ -181,7 +181,7 @@ synced skills (`synced/`). Those stay machine-local and never land in git.
 
 ## Codex Setup
 
-`agents/codex/install.sh` manages:
+`agents/codex/install.darwin.sh` manages:
 
 - `~/.codex/AGENTS.md`: generated, not linked, by `generate-agents-md.sh`. See [Why Codex is different](#why-codex-is-different).
 - `~/.codex/skills/<skill-name>` -> `~/.dotfiles/agents/codex/skills/<skill-name>` (for each local skill directory)
@@ -194,7 +194,7 @@ Installer behavior:
 
 ## Pi Setup
 
-`agents/pi/install.sh` manages:
+`agents/pi/install.darwin.sh` manages:
 
 - `~/.pi/agent/settings.json` -> `~/.dotfiles/agents/pi/home/settings.json`
 - Global instructions: none on disk. The `shared-rules` extension injects the global sources into the system prompt. See [How Instructions Load](#how-instructions-load).
@@ -234,7 +234,7 @@ EOF
 3. Re-run installer:
 
 ```bash
-sh ~/.dotfiles/agents/codex/install.sh
+sh ~/.dotfiles/agents/codex/install.darwin.sh
 ```
 
 ## Verify
@@ -261,7 +261,7 @@ To ensure both agents always use the latest philosophy:
 2. Commit and sync dotfiles as usual.
 3. Re-run installers only when links are missing/broken or on new machines:
    - `~/.dotfiles/script/install`
-   - or `sh ~/.dotfiles/agents/claude/install.sh && sh ~/.dotfiles/agents/codex/install.sh && sh ~/.dotfiles/agents/philosophy/install.sh`
+   - or `sh ~/.dotfiles/agents/claude/install.darwin.sh && sh ~/.dotfiles/agents/codex/install.darwin.sh && sh ~/.dotfiles/agents/philosophy/install.darwin.sh`
 4. Start a new Claude/Codex session to ensure updated guidance is loaded.
 
 ## Troubleshooting
@@ -272,4 +272,4 @@ To ensure both agents always use the latest philosophy:
   - Restore from its backup (`*.pre-dotfiles.<timestamp>`, or `*.bak.<timestamp>` from older installs).
 - Skill not visible in Codex:
   - Confirm the skill folder contains `SKILL.md`.
-  - Re-run `agents/codex/install.sh`.
+  - Re-run `agents/codex/install.darwin.sh`.

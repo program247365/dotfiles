@@ -20,7 +20,7 @@ link "${PHILOSOPHY_SOURCE}" "${PHILOSOPHY_TARGET}"
 # Link into agent home directories based on agents that have installers.
 for agent_dir in "${DOTFILES_ROOT}/agents"/*; do
   [ -d "${agent_dir}" ] || continue
-  [ -f "${agent_dir}/install.sh" ] || continue
+  [ -f "${agent_dir}/install.sh" ] || [ -f "${agent_dir}/install.darwin.sh" ] || continue
   agent_name="$(basename "${agent_dir}")"
   case "${agent_name}" in
     philosophy) continue ;;

@@ -13,7 +13,7 @@ Pi integration managed from this dotfiles repo.
 ## Install
 
 ```bash
-sh ~/.dotfiles/agents/pi/install.sh
+sh ~/.dotfiles/agents/pi/install.darwin.sh
 ```
 
 The installer uses:

@@ -51,7 +51,7 @@ Migrations are automatically run when you use the `dot` command. You can also ru
 
 ```zsh
 # Run a specific migration
-~/.dotfiles/migrations/2026-10-19-agents-md-project-instructions.zsh
+~/.dotfiles/migrations/2026-10-19-agents-md-project-instructions.darwin.zsh
 
 # Run all migrations (done automatically by dot command)
 for script in ~/.dotfiles/migrations/*.zsh; do

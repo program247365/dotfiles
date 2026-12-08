@@ -1,5 +1,5 @@
 # Third-party Claude skills, one "<owner/repo>#<commit> <skill name>" per line.
-# agents/claude/install.sh links any that are missing from ~/.agents/skills or
+# agents/claude/install.darwin.sh links any that are missing from ~/.agents/skills or
 # installs them at the pinned commit with the skills CLI. Your own skills live
 # in home/skills/ instead.
 #

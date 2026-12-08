@@ -1,7 +1,7 @@
 /**
  * Vendored from @earendil-works/pi-coding-agent@0.87.1
  * examples/extensions/preset.ts. Presets live in ../presets.json (linked to
- * ~/.pi/agent/presets.json by install.sh).
+ * ~/.pi/agent/presets.json by install.darwin.sh).
  * Local change: instructions go in a prompt section instead of replacing the
  * whole system prompt, so they compose with shared-rules.ts.
  *

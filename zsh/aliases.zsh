@@ -45,9 +45,9 @@ alias r='rem-tui'
 alias q='qmd'
 alias l='looper'
 # TODO(kit): self-alias hacks so kit indexes tools installed outside its sources
-# (kpr: keeper-cli/install.sh → ~/.bun/bin; spark: installed by Spark Desktop.app;
-# livediff: tools/livediff/install.sh → ~/.cargo/bin;
-# search: tools/search/install.sh → ~/.kevin/bin).
+# (kpr: keeper-cli/install.darwin.sh → ~/.bun/bin; spark: installed by Spark Desktop.app;
+# livediff: tools/livediff/install.darwin.sh → ~/.cargo/bin;
+# search: tools/search/install.darwin.sh → ~/.kevin/bin).
 # Teach kit a real source for non-brew tools, then delete these lines.
 alias kpr='kpr' # Keeper bookmarks CLI for kpr.sh
 alias spark='spark' # Spark Desktop email CLI (SparklyRemote)

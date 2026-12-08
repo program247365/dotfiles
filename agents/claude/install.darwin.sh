@@ -19,7 +19,7 @@ fi
 
 . "$DOTFILES_ROOT/script/link.sh"
 
-# SOFTWARE_ENGINEERING.md is linked by agents/philosophy/install.sh.
+# SOFTWARE_ENGINEERING.md is linked by agents/philosophy/install.darwin.sh.
 link "$DOTFILES_CLAUDE/home/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
 link "$DOTFILES_CLAUDE/home/settings.json" "$CLAUDE_DIR/settings.json"
 link "$DOTFILES_CLAUDE/statusline.sh" "$CLAUDE_DIR/statusline.sh"

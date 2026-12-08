@@ -8,7 +8,7 @@
 # extension reads. tool-use.md names Claude Code tools (Grep, Glob, Task)
 # that Codex doesn't have.
 #
-# Run by agents/codex/install.sh (so every `dot`) and the 2026-10-19
+# Run by agents/codex/install.darwin.sh (so every `dot`) and the 2026-10-19
 # migration. Run it by hand after editing those sources.
 # Idempotent: safe to re-run.
 

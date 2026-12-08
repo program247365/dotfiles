@@ -3,7 +3,7 @@
 # Remove Herdr; Rex replaces it.
 #
 # Why: Rex is now the terminal and multiplexer, and keeps agent sessions alive
-# and resumable itself (`rex skill setup`, run by rex/install.sh, hooks Claude
+# and resumable itself (`rex skill setup`, run by rex/install.darwin.sh, hooks Claude
 # and Codex). Herdr inside Rex nested two multiplexers.
 #
 # End state: herdr's agent hooks are gone from Claude, Codex and pi, the herdr
@@ -40,7 +40,7 @@ for target in "$HOME/.config/herdr/config.toml" \
   [[ -L "$target" && "$(readlink "$target")" == "$HOME/.dotfiles/"* ]] && rm "$target"
 done
 
-# The third-party herdr skill, installed from skills.txt by agents/claude/install.sh.
+# The third-party herdr skill, installed from skills.txt by agents/claude/install.darwin.sh.
 if [[ -d "$HOME/.claude/skills/herdr" && ! -L "$HOME/.claude/skills/herdr" ]]; then
   rm -r "$HOME/.claude/skills/herdr"
 elif [[ -L "$HOME/.claude/skills/herdr" ]]; then

@@ -27,7 +27,7 @@ If no argument is given, infer from day-of-week and time:
 
 ## Prerequisites
 
-- `bearcli` installed and on PATH (see bear-notes skill; installed via `~/.dotfiles/tools/bearcli/install.sh`)
+- `bearcli` installed and on PATH (see bear-notes skill; installed via `~/.dotfiles/tools/bearcli/install.darwin.sh`)
 - Linear MCP server connected (for issue queries)
 
 ## Conventions

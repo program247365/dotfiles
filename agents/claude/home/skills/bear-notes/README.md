@@ -17,12 +17,12 @@ This skill uses two complementary methods to interact with Bear:
 
 ### Option A: Via Dotfiles (this repo)
 
-The skill lives at `agents/claude/project/skills/bear-notes/` in this dotfiles repo. The `agents/claude/install.sh` script symlinks the project config (including skills) to `.dotfiles/.claude`, and Claude Code picks it up automatically when working in the dotfiles repo.
+The skill lives at `agents/claude/project/skills/bear-notes/` in this dotfiles repo. The `agents/claude/install.darwin.sh` script symlinks the project config (including skills) to `.dotfiles/.claude`, and Claude Code picks it up automatically when working in the dotfiles repo.
 
 To set everything up, run:
 
 ```bash
-sh ~/.dotfiles/agents/claude/install.sh
+sh ~/.dotfiles/agents/claude/install.darwin.sh
 ```
 
 ### Option B: Manual Install

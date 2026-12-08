@@ -4,7 +4,7 @@
 #
 # Why: Claude Code 2.1.277+ reads AGENTS.md natively when a repo has no
 # CLAUDE.md, so one file now serves Claude, Codex and pi. Before this,
-# ~/.dotfiles/AGENTS.md was a gitignored symlink that agents/codex/install.sh
+# ~/.dotfiles/AGENTS.md was a gitignored symlink that agents/codex/install.darwin.sh
 # pointed at agents/codex/project/AGENTS.md, a file that was never committed.
 #
 # End state: ~/.dotfiles/AGENTS.md is the tracked file, no root CLAUDE.md
@@ -44,12 +44,12 @@ if [[ -d "$HOME/.codex" ]] || command -v codex >/dev/null 2>&1; then
   bash "$DOTFILES_ROOT/agents/codex/generate-agents-md.sh"
   echo "✓ ~/.codex/AGENTS.md generated"
 else
-  echo "⊘ Codex not installed; agents/codex/install.sh generates ~/.codex/AGENTS.md"
+  echo "⊘ Codex not installed; agents/codex/install.darwin.sh generates ~/.codex/AGENTS.md"
 fi
 
 # 4. Claude Code must be new enough to read AGENTS.md directly
 if ! command -v claude >/dev/null 2>&1; then
-  echo "⊘ claude not installed; agents/claude/install.sh installs the current version"
+  echo "⊘ claude not installed; agents/claude/install.darwin.sh installs the current version"
   exit 0
 fi
 
