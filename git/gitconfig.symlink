@@ -1,6 +1,3 @@
-# Local/private config goes in the include
-[include]
-    path = ~/.gitconfig.local
 [alias]
     co = checkout
     count   = !git shortlog -sn
@@ -11,7 +8,7 @@
     ui = true
 [core]
     excludesfile = ~/.gitignore
-    editor = nvim
+    editor = ~/.dotfiles/bin/git-editor
     ignorecase = false
 [help]
     autocorrect = 1
@@ -32,12 +29,12 @@
     required = true
     clean = git-lfs clean -- %f
 [pager]
-    diff = delta
-    log = delta
-    reflog = delta
-    show = delta
+    diff = ~/.dotfiles/bin/git-pager
+    log = ~/.dotfiles/bin/git-pager
+    reflog = ~/.dotfiles/bin/git-pager
+    show = ~/.dotfiles/bin/git-pager
 [interactive]
-    diffFilter = delta --color-only
+    diffFilter = ~/.dotfiles/bin/git-pager --color-only
 [delta]
     features = line-numbers decorations
     whitespace-error-style = 22 reverse
@@ -57,3 +54,7 @@
 	helper = !gh auth git-credential
 [credential "https://git.heroku.com"]
 	helper = !heroku git:credentials
+# Local/private config goes in the include. It comes last so a machine's own
+# settings (identity, credential helper) win over everything above.
+[include]
+    path = ~/.gitconfig.local

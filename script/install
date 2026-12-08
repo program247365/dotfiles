@@ -15,6 +15,15 @@ export PATH="$HOME/.local/share/mise/shims:$PATH"
 failed=()
 run() { sh -c "$1" || failed+=("$1"); }
 
+# A Linux box may come with its own ~/.gitconfig (identity, credential
+# helper). Keep it as the local file the tracked gitconfig includes, before
+# the loop below links over it.
+if [ "$os" = linux ] && [ -f "$HOME/.gitconfig" ] && [ ! -L "$HOME/.gitconfig" ] &&
+   [ ! -e "$HOME/.gitconfig.local" ] && [ ! -L "$HOME/.gitconfig.local" ]; then
+  mv "$HOME/.gitconfig" "$HOME/.gitconfig.local"
+  echo "  [move] ~/.gitconfig -> ~/.gitconfig.local (this machine's own git settings)"
+fi
+
 # *.symlink files become dotfiles in $HOME (zsh/zshrc.symlink -> ~/.zshrc).
 . ./script/link.sh
 for symlink in */*.symlink; do

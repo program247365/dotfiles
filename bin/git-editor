@@ -1,0 +1,27 @@
+#!/bin/sh
+#
+# git's editor (git/gitconfig.symlink): nvim when it is installed, otherwise
+# $EDITOR, vim, vi or nano, so `git commit` works on a machine without nvim.
+
+if command -v nvim >/dev/null 2>&1; then
+  exec nvim "$@"
+fi
+
+# $EDITOR may carry arguments ("code --wait"), so it is not quoted.
+case "${EDITOR:-}" in
+  ''|*git-editor*) ;;
+  *)
+    if command -v "${EDITOR%% *}" >/dev/null 2>&1; then
+      exec $EDITOR "$@"
+    fi
+    ;;
+esac
+
+for editor in vim vi nano; do
+  if command -v "$editor" >/dev/null 2>&1; then
+    exec "$editor" "$@"
+  fi
+done
+
+echo "git-editor: no editor found (tried nvim, \$EDITOR, vim, vi, nano)" >&2
+exit 1

@@ -1,0 +1,17 @@
+#!/bin/sh
+#
+# git's pager and diff filter (git/gitconfig.symlink): delta when it is
+# installed, a plain fallback when it is not.
+
+if command -v delta >/dev/null 2>&1; then
+  exec delta "$@"
+fi
+
+# As interactive.diffFilter (`git add -p`) the text must pass through as is.
+for arg in "$@"; do
+  if [ "$arg" = --color-only ]; then
+    exec cat
+  fi
+done
+
+exec less -FRX
