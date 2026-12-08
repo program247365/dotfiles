@@ -777,3 +777,7 @@
 - After seeing the new prompt in a real shell, Kevin asked for it quieter. The four bar colors in `starship/config/starship.toml` are each blended 22% toward the theme background `#262335` (green `#08cf57`, pink `#cf77d1`, lavender `#ababd2`, blue `#89aed2`). Blending toward the background instead of grey keeps the hues clean.
 - The prompt arrow keeps the full neon `#00ff61` (palette key `accent`) so it still matches the cursor; the first segment uses the new `green` key.
 - Revisit: the clock text shares the muted lavender, so it's slightly dimmer than before. Give it its own key if it's hard to read.
+
+## 2026-12-08: herdr migration made executable
+- `migrations/2026-12-03-remove-herdr.zsh` was committed as 100644, so `dot` failed it with "Permission denied" and carried on. Mode is now 100755, matching the other migrations.
+- Revisit: the migration itself has not run yet; the next `dot` runs it (stops the herdr server, removes its hooks, uninstalls the formula).
