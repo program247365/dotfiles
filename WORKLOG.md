@@ -806,3 +806,19 @@
   - On Omarchy the starship installer backs up Omarchy's own `~/.config/starship.toml` and links ours, and our gitconfig (included from `~/.gitconfig`) overrides Omarchy's defaults in `~/.config/git/config` where both set a key (`init.defaultBranch` becomes `main`). Decide whether that is wanted.
   - Tools that write to `~/.zshrc` still write into the tracked file on the Mac: a Homebrew upgrade of broot appended a second `source .../broot/launcher/bash/br` line during `dot`. Removed by hand.
   - The real `dot` was not run on the Mac from this branch (it was built in a worktree); run it once after merging and open a new terminal.
+
+## 2026-12-08: make check in real Linux VMs
+- What changed
+  - `make check VM=<base>` (and `make vm`) runs the install cases in Tart VMs as well as in containers: `test/linux/run-vm.sh` gives each case its own copy-on-write clone of a base VM, copies the repo in over SSH, runs the case and deletes the clone. `bare` cases clone `<base>`, `zsh` cases clone `<base>-zsh`.
+  - `test/linux/make-ubuntu-bases.sh` builds the Ubuntu pair and the SSH key (`~/.config/dotfiles/vm-test-key`, machine-local). The Omarchy pair is built by hand from the ISO; the `linux-vm-check` skill has the steps.
+  - New own skill `linux-vm-check`: the commands, how to read a VM-only failure, building and changing bases, and the traps (Tart's VNC drops Shift, an encrypted VM has no IP until its passphrase is typed).
+  - The cases no longer assume the container: they find `lib.sh` and the repo under test relative to themselves instead of at `/src`, `EDITOR` is checked against the best editor the machine has, the pager check runs on a sized pty (`on_pty`), and the dangling-link check looks only at links into `~/.dotfiles`.
+  - Eight of eight pass in containers, on Ubuntu 24.04 and on Omarchy 4.6.0.
+- What we decided and why
+  - A clone per case, not one VM for the whole run: every case needs a machine the dotfiles have never touched, and APFS clones cost seconds and almost no disk.
+  - VMs are opt-in through `VM=`. Plain `make check` stays the fast loop and needs only Docker.
+  - A missing base VM fails the run. A skip would read as a pass.
+  - The first Omarchy run failed two cases on Chrome's own lock symlinks, which dangle on purpose: the case was wrong, not the install. Cases must hold on a machine with a desktop on it.
+- What to revisit next time
+  - The Omarchy bases were made by undoing an earlier test install in an existing VM (links, the `~/.bashrc` line, `~/.gitconfig`, zsh removed), not from a fresh ISO install. Rebuild them from the ISO if a result looks off.
+  - `dotfiles-ubuntu` and `dotfiles-omarchy`, the VMs from the first manual tests, are no longer used and can be deleted.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # image: zsh
 set -euo pipefail
-. /src/test/linux/lib.sh
+. "$(dirname "$0")/../lib.sh"
 
 # ~/.dotfiles is already a checkout; install.sh is run from a second clone.
 setup_checkout

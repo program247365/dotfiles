@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # image: zsh
 set -euo pipefail
-. /src/test/linux/lib.sh
+. "$(dirname "$0")/../lib.sh"
 
 tracked="$HOME/.dotfiles/git/gitconfig.symlink"
 
@@ -18,14 +18,14 @@ assert_eq "$(git config alias.co)" "checkout" "tracked config applies"
 assert_eq "$(git -C "$HOME/.dotfiles" config user.email)" "k@kbr.sh" "dotfiles repo uses the personal identity"
 cred=$(printf 'protocol=https\nhost=github.com\n\n' | GIT_TERMINAL_PROMPT=0 git credential fill 2>/dev/null)
 assert_contains "$cred" "password=secret" "machine credential helper still works for github.com"
-log=$(script -qec "git -C $HOME/.dotfiles log -1 --format=%H" /dev/null 2>&1) || fail "git log failed: $log"
+log=$(on_pty "git -C $HOME/.dotfiles log -1 --format=%H") || fail "git log failed: $log"
 case "$log" in *"cannot run"*|*"not found"*) fail "pager broken without delta: $log";; esac
 EDITOR= "$HOME/.dotfiles/bin/git-editor" --version >/dev/null 2>&1 || fail "no editor found by git-editor"
 
 # What the box or its tools set later stays out of the public repo.
 git config --global user.email work@example.com
 git config --global credential.helper cache
-cmp -s "$tracked" /src/git/gitconfig.symlink || fail "git config --global wrote into the tracked gitconfig"
+cmp -s "$tracked" "$DOTFILES_SRC/git/gitconfig.symlink" || fail "git config --global wrote into the tracked gitconfig"
 assert_eq "$(git config user.email)" "work@example.com" "a later global setting takes effect"
 assert_eq "$(git -C "$HOME/.dotfiles" config user.email)" "k@kbr.sh" "dotfiles repo still uses the personal identity"
 

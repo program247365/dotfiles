@@ -34,23 +34,10 @@ build() {
   built="$built$1 "
 }
 
-# Cases get a fresh clone with the working tree's uncommitted work laid over
-# it: no git-ignored machine-local files, and a real .git even when this
-# checkout is a git worktree.
 src="$(mktemp -d)"
 trap 'rm -rf "$src"' EXIT
-git clone -q "$repo" "$src/repo" || exit 1
-(
-  cd "$repo" || exit 1
-  git ls-files -d -z | (cd "$src/repo" && xargs -0 rm -f)
-  git ls-files -co --exclude-standard -z | while IFS= read -r -d '' file; do
-    [ -e "$file" ] || [ -L "$file" ] || continue
-    mkdir -p "$src/repo/$(dirname "$file")"
-    cp -pPR "$file" "$src/repo/$file"
-  done
-) || exit 1
-# The container user is not the owner; git writes some packs owner-only.
-chmod -R a+rX "$src"
+. "$here/snapshot.sh"
+snapshot_repo "$repo" "$src/repo" || exit 1
 
 status=0
 for name in "${cases[@]}"; do

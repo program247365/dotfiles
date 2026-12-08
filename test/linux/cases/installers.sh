@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # image: zsh
 set -euo pipefail
-. /src/test/linux/lib.sh
+. "$(dirname "$0")/../lib.sh"
 
 setup_checkout
 out=$("$HOME/.dotfiles/script/install" 2>&1) || fail "script/install failed: $out"

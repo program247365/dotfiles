@@ -79,6 +79,13 @@ over every tracked shell file, then the Linux install cases in containers
 (`make linux CASES="git handoff"` runs named ones). Without Docker the
 container part is skipped with a loud note: say so when you report.
 
+A change to what runs on Linux also has to pass in real VMs:
+`make check VM=dotfiles-base-ubuntu` and
+`make check VM=dotfiles-base-omarchy VM_USER=dev VM_UNLOCK=devdev`. The
+`linux-vm-check` skill (`agents/claude/home/skills/linux-vm-check/`) has the
+base VMs, how a run works and the traps. A container has no desktop and no
+distro shell setup, so it misses what those break.
+
 `make check` does not run anything on the Mac. For a Mac change:
 
 - Re-run the installer you touched and confirm its links resolve

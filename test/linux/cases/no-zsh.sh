@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # image: bare
 set -euo pipefail
-. /src/test/linux/lib.sh
+. "$(dirname "$0")/../lib.sh"
 
 setup_checkout
 out=$("$HOME/.dotfiles/install.sh" 2>&1) || fail "install failed without zsh and sudo: $out"

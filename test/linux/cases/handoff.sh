@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # image: zsh
 set -euo pipefail
-. /src/test/linux/lib.sh
+. "$(dirname "$0")/../lib.sh"
 
 setup_checkout
 "$HOME/.dotfiles/install.sh" >/dev/null 2>&1; "$HOME/.dotfiles/install.sh" >/dev/null 2>&1

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # image: zsh
 set -euo pipefail
-. /src/test/linux/lib.sh
+. "$(dirname "$0")/../lib.sh"
 
 setup_checkout "$HOME/src/dots"
 "$HOME/src/dots/install.sh" >/dev/null 2>&1 || fail "install from another path failed"
