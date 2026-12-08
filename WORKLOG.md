@@ -822,3 +822,7 @@
 - What to revisit next time
   - The Omarchy bases were made by undoing an earlier test install in an existing VM (links, the `~/.bashrc` line, `~/.gitconfig`, zsh removed), not from a fresh ISO install. Rebuild them from the ISO if a result looks off.
   - `dotfiles-ubuntu` and `dotfiles-omarchy`, the VMs from the first manual tests, are no longer used and can be deleted.
+
+## 2026-12-08: Omarchy base VMs rebuilt from the ISO
+- The two Omarchy bases are now a fresh install from the 4.6.0 aarch64 ISO (user `dev`, sshd enabled, port 22 open, the test key), replacing the ones made by undoing a test install. The `-zsh` twin is a clone of it with zsh from pacman. All eight cases pass on them.
+- This supersedes the first "revisit" item of the entry above.
