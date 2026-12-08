@@ -765,3 +765,10 @@
 - Tried the Catppuccin Powerline and Gruvbox Rainbow presets side by side in Rex panes first. Neither palette suited the theme's purple-navy background, so the layout is Gruvbox Rainbow's with the theme's own colors. Of four color orders, Kevin picked the one that puts green's complement (pink) second and then cools and darkens into the background.
 - Dropped from the old prompt: always-on hostname, battery, AWS profile and package version. Command duration shows as "took 3s" after the bar for commands over 2s; starship's own notification stays off because `zsh/rex.zsh` already sends one.
 - Revisit: the bar needs a Nerd Font, so it will show boxes in a terminal without one. Add `$aws` back to `format` if the profile is missed.
+
+## 2026-12-08: repo-report skill
+- New own skill `agents/claude/home/skills/repo-report/`: reviews every git repo on a machine and writes one HTML report. `scripts/collect.py` gathers git state (fetching first), GitHub PRs, issues and CI runs, TODO and WORKLOG notes and recent Claude sessions, and decides each repo's state, filter tags and fact sentences by rule. `scripts/render.py` fills `template.html`, including the clickable filters on the four numbers at the top.
+- Decided: the agent writes only a small notes file (lede, priorities, per-repo loose ends, patterns). Counts, tags and states come from the scripts, so two runs agree and the digest costs about 8k tokens instead of several raw dumps. Without a notes file the report still renders from facts alone.
+- Decided: the skill fetches before comparing with the remote. The first hand-made report skipped that and missed two repos that were behind and one that had diverged.
+- Decided: `--skip` keeps a project's transcripts unread, for projects whose data must not reach a session.
+- Revisit: not linked into `~/.claude/skills` yet (run `dot` after review). The scripts were run on one Mac; the skill has not been run end to end from a fresh session. Only Claude transcripts are read, not Codex or pi. The red/amber rules are stricter than a human pass (any modified file is red).
