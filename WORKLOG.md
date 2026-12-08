@@ -759,3 +759,9 @@
 - On a Mac that hadn't run `brew bundle` since the Brewfile switched to Hack, `rex/install.sh` stopped at the font step ("Hack Nerd Font Mono isn't a value ... accepts"). Because of `set -e`, the size, vertical tabs and notifications after it were skipped too, so Rex stayed on Menlo 12.
 - `rex/install.sh` now installs `font-hack-nerd-font` (`FONT_CASK`) when it's missing. The step runs before the "needs Rex running" exit, so the font is installed even on a first run. The cask also stays in the Brewfile.
 - Revisit: the missing-font path wasn't tested end to end, because the font had already been installed by hand on this Mac.
+
+## 2026-12-08: Starship prompt rebuilt as a powerline bar
+- `starship/config/starship.toml` is new: a two-line powerline prompt (bar on the first line, arrow on the second) using a `synthgreen` palette taken from Rex's Synthgreen Dark theme. Segments: neon green (OS, user, hostname over ssh), pink (directory), lavender (git), blue (language versions), dark purple (docker, conda, pixi), then the clock.
+- Tried the Catppuccin Powerline and Gruvbox Rainbow presets side by side in Rex panes first. Neither palette suited the theme's purple-navy background, so the layout is Gruvbox Rainbow's with the theme's own colors. Of four color orders, Kevin picked the one that puts green's complement (pink) second and then cools and darkens into the background.
+- Dropped from the old prompt: always-on hostname, battery, AWS profile and package version. Command duration shows as "took 3s" after the bar for commands over 2s; starship's own notification stays off because `zsh/rex.zsh` already sends one.
+- Revisit: the bar needs a Nerd Font, so it will show boxes in a terminal without one. Add `$aws` back to `format` if the profile is missed.
