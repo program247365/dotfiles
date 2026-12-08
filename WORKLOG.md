@@ -792,6 +792,7 @@
   - `macos/set-defaults.zsh` creates `~/.hushlogin`, so new terminal windows don't print "Last login". Nothing in the dotfiles had set this before.
   - `make check`: a syntax pass over every tracked shell file, then eight install cases in Ubuntu 24.04 containers (`test/linux/`).
   - From the branch review: `bash -ic 'command'` on a terminal runs its command instead of becoming zsh, a zsh that cannot start no longer ends the session, and `install.sh` says so when `~/.dotfiles` is a different checkout than the clone it was run from.
+  - Verified beyond the containers: the real `dot` on the Mac from this branch (exit 0, each of 15 installers once, no link changes), and `install.sh` in two Tart VMs over real SSH sessions: Ubuntu 24.04 (no zsh, passwordless sudo) and Omarchy 4.6.0 from its aarch64 ISO. In both, two unattended runs exit 0 and the second changes nothing; the shell stays bash until zsh is installed, then interactive logins become zsh with nothing on stderr; `ssh host command`, `bash -lc` and `scp` are untouched.
 - What we decided and why
   - OS in the file name instead of guards inside scripts: `ls` shows what runs where, and it extends the existing name conventions (`*.symlink`, `path.zsh`).
   - bash stays the login shell and hands off, so zsh inherits what the machine sets in `/etc/profile.d` and nothing touches `chsh`.
@@ -802,4 +803,6 @@
   - Phase 2: install zsh (when sudo allows) and starship, zoxide, delta and fzf on Linux, and re-ensure them per machine at first login.
   - On a box without `gh`, the tracked github.com credential helper prints `gh: not found` before the machine's own helper answers. Guard it when phase 2 touches git.
   - The zshrc still sources `script/custom_dirs.zsh` at every shell start.
+  - On Omarchy the starship installer backs up Omarchy's own `~/.config/starship.toml` and links ours, and our gitconfig (included from `~/.gitconfig`) overrides Omarchy's defaults in `~/.config/git/config` where both set a key (`init.defaultBranch` becomes `main`). Decide whether that is wanted.
+  - Tools that write to `~/.zshrc` still write into the tracked file on the Mac: a Homebrew upgrade of broot appended a second `source .../broot/launcher/bash/br` line during `dot`. Removed by hand.
   - The real `dot` was not run on the Mac from this branch (it was built in a worktree); run it once after merging and open a new terminal.
