@@ -1,19 +1,37 @@
 # Dotfiles
 
-Kevin's macOS dotfiles. Shared instructions for every coding agent (Claude
+Kevin's dotfiles, for macOS and Linux. Shared instructions for every coding agent (Claude
 Code, Codex, pi) working in this repo. Claude Code reads this file directly;
 don't add a `CLAUDE.md` at the root, or Claude stops reading this one.
 
 ## Layout
 
+- A file name carries the OS it runs on. Unsuffixed files run everywhere;
+  `.darwin` and `.linux` before the extension mean one OS: `install.darwin.sh`,
+  `aliases.linux.zsh`, `migrations/2026-01-01-thing.darwin.zsh`. Those two
+  names are the only ones. Something that only makes sense on the Mac gets
+  the `darwin` suffix, not a guard inside the file.
 - Topic directories (`zsh/`, `git/`, `docker/`, `mise/`, ...). The zshrc
-  sources every `*/*.zsh`: `path.zsh` first, `completion.zsh` last, and
-  `install.zsh`/`set-defaults.zsh` never.
-- `*/install.sh`: run by `script/install` (sorted, failures collected).
-  `mise/` and `node/` run first.
+  sources every `*/*.zsh` for this OS: `path.zsh` first, `completion.zsh`
+  last, and `install.zsh`/`set-defaults.zsh` never. A tool init or alias in a
+  shared file is guarded by the tool being installed.
+- `*/install.sh` and `*/install.<os>.sh`: run by `script/install` (sorted,
+  failures collected). On the Mac `mise/` and `node/` run first. Hidden
+  top-level directories are not searched.
+- Root `install.sh`: the unattended entry point on any OS (hosted dev
+  environments run it with no terminal). It links `~/.dotfiles` to the clone
+  when the repo was cloned elsewhere, then runs `dot`. `bin/dot` keeps the
+  macOS defaults and Homebrew steps to the Mac.
+- Linux: bash stays the login shell and nothing changes it. `zsh/install.linux.sh`
+  keeps one line at the end of `~/.bashrc` that sources `zsh/handoff.bash`,
+  which turns an interactive shell into zsh when zsh is installed.
+  `DOTFILES_NO_ZSH=1` turns that off. A box's own `~/.gitconfig` becomes
+  `~/.gitconfig.local`, which the tracked gitconfig includes last.
+- `test/linux/`: the container cases behind `make check` (`cases/*.sh`, one
+  behaviour each, run in Ubuntu 24.04 as a non-root user).
 - `*/*.symlink` files are linked into `$HOME` as dotfiles by `script/install`
   (`zsh/zshrc.symlink` -> `~/.zshrc`).
-- `migrations/YYYY-MM-DD-*.zsh`: run on every `dot`. There is no "already
+- `migrations/YYYY-MM-DD-*.zsh` (or `*.<os>.zsh`): run on every `dot`. There is no "already
   ran" record, so each one must guard itself. They are for one-time
   transitions only: "keep X installed/linked" belongs in an installer. Delete
   a migration once every machine has run it, and note that in WORKLOG.md.
@@ -33,6 +51,11 @@ don't add a `CLAUDE.md` at the root, or Claude stops reading this one.
 
 - Installers and migrations must be idempotent and safe on a fresh machine.
   A missing prerequisite should skip with a note, not fail.
+- Nothing `install.sh` reaches may prompt, read stdin or need a terminal.
+- On Linux, never set or change node, pnpm, ruby or python versions, and keep
+  `BUN_INSTALL`, `PNPM_HOME` and similar when the environment already sets them.
+- This repo is public: no machine names, employer names or work email.
+  Say "a Linux box".
 - Edit files in the repo, never through the symlinks in `$HOME`.
 - Create links only with `link SOURCE TARGET` from `script/link.sh` (source it
   first). It never prompts: a differing target is moved to
@@ -49,11 +72,16 @@ don't add a `CLAUDE.md` at the root, or Claude stops reading this one.
 
 ## Verify
 
-No `make check` yet. Before calling a change done:
+Run `make check` before calling a change done. It runs `bash -n` / `zsh -n`
+over every tracked shell file, then the Linux install cases in containers
+(`make linux CASES="git handoff"` runs named ones). Without Docker the
+container part is skipped with a loud note: say so when you report.
 
-- `bash -n` / `zsh -n` every shell file you touched.
+`make check` does not run anything on the Mac. For a Mac change:
+
 - Re-run the installer you touched and confirm its links resolve
   (`ls -l` the targets; no dangling symlinks).
+- A new behaviour on Linux gets a case in `test/linux/cases/` first.
 
 ## WORKLOG.md
 

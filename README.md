@@ -18,6 +18,32 @@ script/bootstrap
 
 On the first run, a picker asks which Brewfile entries to install on this machine. Deselected entries are remembered in `~/.config/dotfiles/brew-skip`. Run `dot --select-brews` to pick again: it offers to uninstall anything you deselect that is installed, then installs what you selected. Brews only one machine wants go in that machine's `~/.config/dotfiles/Brewfile.local` (not in git), installed after the Brewfile; with a skip entry, that swaps one entry for another (say, a formula for a cask).
 
+## On a Linux box
+
+```sh
+git clone https://github.com/program247365/dotfiles.git ~/.dotfiles
+~/.dotfiles/install.sh
+```
+
+`install.sh` never prompts, so a hosted dev environment can run it with no
+terminal attached. If the repo was cloned somewhere else, it links
+`~/.dotfiles` to that clone first. Run it (or `dot`) again any time.
+
+What it does:
+
+- Links the zsh config, gitconfig, gitignore and starship config.
+- Adds one line to the end of `~/.bashrc`. bash stays the login shell; an
+  interactive shell on a terminal then becomes zsh, if zsh is installed.
+  Scripts and `ssh host command` stay in bash. To stay in bash everywhere,
+  set `DOTFILES_NO_ZSH=1` before bash starts.
+- Keeps the box's own git settings: an existing `~/.gitconfig` becomes
+  `~/.gitconfig.local`, and its identity and credential helper still apply.
+  Commits in `~/.dotfiles` itself use the personal identity.
+
+What it does not do yet: install zsh, starship, zoxide or any other tool, or
+set up the coding agents. The shell config uses each tool only when it is
+there.
+
 ## Update
 
 `~/.dotfiles/bin/dot`
@@ -43,7 +69,7 @@ add a pinned line and run `dot`. More detail is in
 
 The `/migrations` folder contains dated scripts for one-time transitions (moving a tool to a new install method, replacing an old layout). Anything that must stay true on every machine belongs in a topic's `install.sh` instead. A migration is deleted once every machine has run it.
 
-Migration scripts are named with the format: `YYYY-MM-DD-description.zsh`
+Migration scripts are named with the format: `YYYY-MM-DD-description.zsh`. A migration for one OS ends in `.darwin.zsh` or `.linux.zsh`; `dot` skips the other OS's.
 
 ### Running Migrations
 

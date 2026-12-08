@@ -759,3 +759,22 @@
 - On a Mac that hadn't run `brew bundle` since the Brewfile switched to Hack, `rex/install.sh` stopped at the font step ("Hack Nerd Font Mono isn't a value ... accepts"). Because of `set -e`, the size, vertical tabs and notifications after it were skipped too, so Rex stayed on Menlo 12.
 - `rex/install.sh` now installs `font-hack-nerd-font` (`FONT_CASK`) when it's missing. The step runs before the "needs Rex running" exit, so the font is installed even on a first run. The cask also stays in the Brewfile.
 - Revisit: the missing-font path wasn't tested end to end, because the font had already been installed by hand on this Mac.
+
+## 2026-12-08: Linux support, phase 1
+- What changed
+  - A file name now carries the OS it runs on: `install.sh` and `*.zsh` run everywhere, `install.darwin.sh` / `install.linux.sh` and `*.darwin.zsh` / `*.linux.zsh` on one. The 17 Mac-only installers and the three migrations took the `darwin` suffix; `git` and `starship` run on both. `script/install`, `bin/dot` (now bash) and the zshrc loader follow the rule.
+  - Root `install.sh` is the unattended entry point: it links `~/.dotfiles` to the clone when needed and runs `dot` with stdin closed.
+  - zsh config loads with nothing on stderr on a bare Ubuntu: tool inits and the eza/nvim aliases are guarded, `EDITOR` falls back, `BUN_INSTALL` and `PNPM_HOME` keep a value the environment set, and the Mac-only aliases, Xcode functions and `QMD_LLAMA_GPU` moved to `*.darwin.zsh`.
+  - On Linux, `zsh/install.linux.sh` adds one line to `~/.bashrc` that hands interactive shells to zsh (`zsh/handoff.bash`); `DOTFILES_NO_ZSH=1` turns it off.
+  - Git: a box's own `~/.gitconfig` becomes `~/.gitconfig.local`, which the tracked gitconfig now includes last. The pager and editor are `bin/git-pager` and `bin/git-editor`, which fall back when delta or nvim is missing. On Linux the dotfiles checkout gets the personal identity in its own config.
+  - `make check`: a syntax pass over every tracked shell file, then seven install cases in Ubuntu 24.04 containers (`test/linux/`).
+- What we decided and why
+  - OS in the file name instead of guards inside scripts: `ls` shows what runs where, and it extends the existing name conventions (`*.symlink`, `path.zsh`).
+  - bash stays the login shell and hands off, so zsh inherits what the machine sets in `/etc/profile.d` and nothing touches `chsh`.
+  - The agent installers are Mac-only for now; they come back to both OSes when they are made Linux-safe.
+  - `script/install` no longer searches hidden top-level directories. It had been running every installer of a worktree under `.worktrees/` as well, so each `dot` ran most installers twice.
+  - The container cases run against a fresh clone with the uncommitted work laid over it, copied into the container, so they also work from a git worktree.
+- What to revisit next time
+  - Phase 2: install zsh (when sudo allows) and starship, zoxide, delta and fzf on Linux, and re-ensure them per machine at first login.
+  - On a box without `gh`, the tracked github.com credential helper prints `gh: not found` before the machine's own helper answers. Guard it when phase 2 touches git.
+  - The zshrc still sources `script/custom_dirs.zsh` at every shell start.
