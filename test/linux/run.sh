@@ -34,6 +34,22 @@ build() {
   built="$built$1 "
 }
 
+# Cases get a fresh clone with the working tree's uncommitted work laid over
+# it: no git-ignored machine-local files, and a real .git even when this
+# checkout is a git worktree.
+src="$(mktemp -d)"
+trap 'rm -rf "$src"' EXIT
+git clone -q "$repo" "$src/repo" || exit 1
+(
+  cd "$repo" || exit 1
+  git ls-files -d -z | (cd "$src/repo" && xargs -0 rm -f)
+  git ls-files -co --exclude-standard -z | while IFS= read -r -d '' file; do
+    [ -e "$file" ] || [ -L "$file" ] || continue
+    mkdir -p "$src/repo/$(dirname "$file")"
+    cp -pPR "$file" "$src/repo/$file"
+  done
+) || exit 1
+
 status=0
 for name in "${cases[@]}"; do
   image="$(image_of "$name" 2>/dev/null)"
@@ -42,7 +58,7 @@ for name in "${cases[@]}"; do
     status=1
     continue
   fi
-  if output="$(docker run --rm -v "$repo":/src:ro "dotfiles-test:$image" \
+  if output="$(docker run --rm -v "$src/repo":/src:ro "dotfiles-test:$image" \
        timeout 300 bash "/src/test/linux/cases/$name.sh" </dev/null 2>&1)"; then
     echo "PASS $name"
   else

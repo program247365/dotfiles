@@ -17,14 +17,11 @@ assert_contains() {
   esac
 }
 
-# Copy the mounted repo (uncommitted work included) to DIR, then drop
-# git-ignored files so it looks like a fresh clone: the Mac's machine-local
-# files (git/gitconfig.local.symlink) must not reach the test.
+# Copy the mounted repo (a fresh clone plus uncommitted work) to DIR.
 setup_checkout() {
   local dir="${1:-$HOME/.dotfiles}"
   mkdir -p "$(dirname "$dir")"
   cp -a /src "$dir"
-  git -C "$dir" clean -fdXq
 }
 
 # Run CMDS in an interactive bash on a pseudo-terminal; print the session.
