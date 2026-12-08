@@ -850,3 +850,13 @@
 - `dot --status` also reports entries `brew bundle check` says "need to be linked", not only uninstalled ones. Example: coreutils installs a `gfold` (GNU fold) that blocks linking gfold the git tool; `brew link --overwrite gfold` takes the name back.
 - Apps installed by hand before their cask was added (Tailscale, Deskling) make `brew bundle` fail; `brew install --cask --adopt <cask>` hands them to Homebrew. Tailscale's cask runs a pkg installer, so it needs sudo in a real terminal.
 - Revisit: the bundle-failure change is Mac-only and has no automated test; confirm with the next `dot` on each Mac. A coreutils upgrade may take `gfold` back.
+
+## 2026-12-08: Linux support phase 1 merged; dot run on the Mac
+- What changed
+  - `linux-support` was fast-forwarded into main and pushed. The worktree it was built in is removed.
+  - `dot` was run on the Mac from the merged main: no failures, and the only new link was `~/.claude/skills/linux-vm-check`. This closes the last "revisit" item of the phase 1 entry.
+  - `TODO.md` at the repo root now holds the known gaps (credential-helper noise without `gh`, tools writing into the tracked `~/.zshrc`, weak assertions in the `handoff` and `git` cases, the quiet zsh skip in `script/check-syntax`).
+- What to revisit next time
+  - The `2026-09-04-claude-code-native-installer` migration skips itself when `dot` runs inside an agent session. Run `dot` once from a plain shell.
+  - The merged local branch `linux-support` and the unused VMs `dotfiles-ubuntu` and `dotfiles-omarchy` can be deleted.
+  - The two Omarchy questions from the phase 1 entry (our starship.toml and gitconfig winning over Omarchy's) are still open.
