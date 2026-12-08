@@ -60,8 +60,18 @@ for name in "${cases[@]}"; do
     status=1
     continue
   fi
-  if output="$(docker run --rm -v "$src/repo":/src:ro "dotfiles-test:$image" \
-       timeout 300 bash "/src/test/linux/cases/$name.sh" </dev/null 2>&1)"; then
+  # The clone is copied in, not bind-mounted: reads through a Docker Desktop
+  # mount failed now and then with "Permission denied".
+  container="$(docker create "dotfiles-test:$image" \
+    timeout 300 bash "/src/test/linux/cases/$name.sh")" &&
+    docker cp -q "$src/repo" "$container:/src"
+  if output="$(docker start -a "$container" </dev/null 2>&1)"; then
+    passed=1
+  else
+    passed=0
+  fi
+  docker rm -f "$container" >/dev/null 2>&1
+  if [ "$passed" = 1 ]; then
     echo "PASS $name"
   else
     echo "FAIL $name"
