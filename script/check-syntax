@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+#
+# Syntax-check every tracked shell file: zsh -n for zsh, bash -n for the rest.
+
+cd "$(dirname "$0")"/..
+
+failed=()
+checked=0
+while IFS= read -r file; do
+  [ -f "$file" ] && [ ! -L "$file" ] || continue
+  shebang=""
+  [ "$(head -c 2 "$file")" = "#!" ] && shebang="$(head -n 1 "$file")"
+  case "$file" in
+    *.zsh|zsh/z*.symlink) shell=zsh ;;
+    *.sh|*.bash) shell=bash ;;
+    *)
+      case "$shebang" in
+        *zsh*) shell=zsh ;;
+        *bash*|*/sh|*"env sh"|*"/sh "*) shell=bash ;;
+        *) continue ;;
+      esac ;;
+  esac
+  case "$shebang" in *zsh*) shell=zsh ;; esac
+  if [ "$shell" = zsh ] && ! command -v zsh >/dev/null 2>&1; then
+    continue
+  fi
+  checked=$((checked + 1))
+  "$shell" -n "$file" || failed+=("$shell -n $file")
+done < <(git ls-files)
+
+if [ ${#failed[@]} -gt 0 ]; then
+  echo "syntax check failed:"
+  printf '  %s\n' "${failed[@]}"
+  exit 1
+fi
+echo "syntax ok ($checked files)"
