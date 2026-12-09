@@ -1,0 +1,139 @@
+"""Tests for script/status.py (`dot --status`). Run: make status"""
+
+import importlib.util
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+_spec = importlib.util.spec_from_file_location("status", ROOT / "script" / "status.py")
+status = importlib.util.module_from_spec(_spec)
+sys.modules["status"] = status  # dataclasses look the module up by name
+_spec.loader.exec_module(status)
+
+GIT_ENV = {
+    "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
+    "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com",
+    "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null",
+}
+
+
+def git(cwd, *args):
+    env = dict(os.environ, **GIT_ENV)
+    return subprocess.run(["git", *args], cwd=cwd, env=env, check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def commit(repo, path, text="x\n", message="change"):
+    file = Path(repo) / path
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(text)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", message)
+    return git(repo, "rev-parse", "HEAD")
+
+
+class TempHome(unittest.TestCase):
+    """A temp dir holding a bare origin, a clone of it as the repo, and a home."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name).resolve()
+        self.origin = self.tmp / "origin.git"
+        self.repo = self.tmp / "repo"
+        self.home = self.tmp / "home"
+        self.home.mkdir()
+        git(self.tmp, "init", "-q", "--bare", "-b", "main", str(self.origin))
+        git(self.tmp, "clone", "-q", str(self.origin), str(self.repo))
+        git(self.repo, "checkout", "-q", "-b", "main")
+        commit(self.repo, "README.md", "dotfiles\n", "initial")
+        git(self.repo, "push", "-q", "-u", "origin", "main")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def ctx(self, os_name="linux", offline=False):
+        return status.Context(
+            repo=self.repo, home=self.home,
+            state_dir=self.home / ".local/state/dotfiles",
+            os=os_name, offline=offline, run=status.default_run, notes=[])
+
+
+def item(state, label="x", reason="", fix=""):
+    return status.Item(label=label, state=state, reason=reason, fix=fix)
+
+
+class CoreTest(unittest.TestCase):
+    def test_section_state_ignores_info(self):
+        self.assertEqual(status.Section("s", "", [item("info"), item("ok")]).state, "ok")
+        self.assertEqual(
+            status.Section("s", "", [item("info"), item("drift"), item("unknown")]).state,
+            "drift")
+
+    def test_exit_code(self):
+        ok = status.Section("a", "", [item("ok")])
+        self.assertEqual(status.exit_code([ok]), 0)
+        for state in ("unknown", "drift", "broken"):
+            self.assertEqual(status.exit_code([ok, status.Section("b", "", [item(state)])]), 2)
+        skipped = status.Section("c", "", [item("drift")], skipped=True)
+        self.assertEqual(status.exit_code([ok, skipped]), 0)
+
+
+class RepoTest(TempHome):
+    def test_repo_up_to_date(self):
+        section = status.collect_repo(self.ctx())
+        self.assertEqual(section.state, "ok")
+        self.assertIn("up to date", section.summary)
+
+    def test_repo_behind_is_drift(self):
+        other = self.tmp / "other"
+        git(self.tmp, "clone", "-q", str(self.origin), str(other))
+        commit(other, "zsh/aliases.zsh")
+        git(other, "push", "-q")
+        section = status.collect_repo(self.ctx())
+        self.assertEqual(section.state, "drift")
+        self.assertIn("1 behind", section.summary)
+        self.assertIn("git pull --rebase", [i.fix for i in section.items])
+
+    def test_repo_ahead_and_dirty_are_info(self):
+        commit(self.repo, "zsh/aliases.zsh")
+        (self.repo / "notes.txt").write_text("wip\n")
+        section = status.collect_repo(self.ctx())
+        self.assertEqual(section.state, "ok")
+        infos = " ".join(i.label + " " + i.reason for i in section.items if i.state == "info")
+        self.assertIn("1 ahead", infos)
+        self.assertIn("notes.txt", infos)
+
+    def test_fetch_failure_falls_back_offline(self):
+        git(self.repo, "remote", "set-url", "origin", str(self.tmp / "gone.git"))
+        ctx = self.ctx()
+        section = status.collect_repo(ctx)
+        self.assertEqual(section.state, "ok")
+        self.assertTrue(any("fetch failed" in note for note in ctx.notes))
+
+
+class RenderTest(TempHome):
+    def sections(self):
+        return [
+            status.Section("repo", "main, 1 behind origin",
+                           [item("drift", "1 behind origin", fix="git pull --rebase")]),
+            status.Section("skills", "3 pinned", [item("ok")]),
+        ]
+
+    def test_no_color_when_not_tty(self):
+        out = status.render_terminal(self.sections(), self.ctx(), color=False, verbose=True)
+        self.assertNotIn("\x1b[", out)
+
+    def test_render_terminal_shape(self):
+        out = status.render_terminal(self.sections(), self.ctx(), color=False, verbose=False)
+        self.assertIn("[!] repo", out)
+        self.assertIn("[✓] skills", out)
+        self.assertRegex(out, r"\n {6}.*→ git pull --rebase")
+        self.assertIn("1 section needs attention", out.rstrip().splitlines()[-1])
+
+
+if __name__ == "__main__":
+    unittest.main()

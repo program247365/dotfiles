@@ -18,6 +18,7 @@ displayUsageAndExit() {
 	echo "Options:"
 	echo "  -e, --edit    Open dotfiles directory for editing"
 	echo "  -s, --select-brews  Re-pick which Brewfile entries this machine gets, then install/uninstall to match"
+	echo "  --status [--offline] [-v] [--html]  Show whether this machine is caught up (read-only)"
 	echo "  -h, --help    Show this help message and exit"
 	exit
 }
@@ -33,6 +34,11 @@ while test $# -gt 0; do
 			;;
 		"-s"|"--select-brews")
 			export DOTFILES_SELECT_BREWS=1
+			;;
+		"--status")
+			shift
+			command -v python3 >/dev/null 2>&1 || { echo "dot --status needs python3"; exit 1; }
+			exec python3 "$(cd "$(dirname "$0")/.." && pwd)/script/status.py" "$@"
 			;;
 		*)
 			echo "Invalid option: $1"

@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""dot --status: is this machine caught up with the dotfiles repo? Read-only.
+
+Each collector returns a Section of Items; the renderers turn sections into a
+terminal report or an HTML page. See
+docs/superpowers/specs/2026-12-09-dot-status-design.md.
+
+Runs on the Python that macOS ships (3.9): stdlib only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import platform
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable, List
+
+# Worst last. "info" is shown but never changes a section's state.
+STATES = ("ok", "info", "unknown", "drift", "broken")
+MARKERS = {"ok": "[✓]", "unknown": "[?]", "drift": "[!]", "broken": "[✗]"}
+COLORS = {"ok": "32", "info": "2", "unknown": "2", "drift": "33", "broken": "31"}
+
+
+@dataclass
+class Item:
+    label: str
+    state: str
+    reason: str = ""
+    fix: str = ""
+
+
+@dataclass
+class Section:
+    name: str
+    summary: str
+    items: List[Item]
+    skipped: bool = False
+
+    @property
+    def state(self) -> str:
+        worst = "ok"
+        for item in self.items:
+            if item.state != "info" and STATES.index(item.state) > STATES.index(worst):
+                worst = item.state
+        return worst
+
+
+@dataclass
+class Context:
+    repo: Path
+    home: Path
+    state_dir: Path
+    os: str
+    offline: bool
+    run: Callable[..., subprocess.CompletedProcess]
+    notes: List[str] = field(default_factory=list)
+
+    def git(self, *args: str, timeout: float = None) -> subprocess.CompletedProcess:
+        return self.run(["git", *args], cwd=self.repo, timeout=timeout,
+                        env={"GIT_TERMINAL_PROMPT": "0"})
+
+    def tilde(self, path) -> str:
+        text, home = str(path), str(self.home)
+        return "~" + text[len(home):] if text == home or text.startswith(home + "/") else text
+
+
+def default_run(args, cwd=None, timeout=None, env=None) -> subprocess.CompletedProcess:
+    """Run a command, capturing text output. Never raises on failure."""
+    try:
+        return subprocess.run(args, cwd=cwd, timeout=timeout, capture_output=True, text=True,
+                              env=dict(os.environ, **(env or {})))
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(args, 124, "", "timed out")
+    except OSError as exc:
+        return subprocess.CompletedProcess(args, 127, "", str(exc))
+
+
+def plural(n: int, word: str) -> str:
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
+# --- collectors -------------------------------------------------------------
+
+def collect_repo(ctx: Context) -> Section:
+    if ctx.offline:
+        ctx.notes.append("offline: compared with the last-fetched origin")
+    elif ctx.git("fetch", "-q", "origin", timeout=5).returncode != 0:
+        ctx.notes.append("fetch failed: compared with the last-fetched origin")
+
+    branch = ctx.git("branch", "--show-current").stdout.strip() or "(detached)"
+    items = []
+    counts = ctx.git("rev-list", "--left-right", "--count", "HEAD...@{u}")
+    if counts.returncode != 0:
+        items.append(Item("no upstream", "info", "nothing to compare with"))
+        summary = f"{branch}, no upstream"
+    else:
+        ahead, behind = (int(n) for n in counts.stdout.split())
+        if behind:
+            items.append(Item(f"{behind} behind origin", "drift", fix="git pull --rebase"))
+        if ahead:
+            items.append(Item(f"{ahead} ahead of origin", "info", "not pushed"))
+        parts = [f"{ahead} ahead"] * bool(ahead) + [f"{behind} behind"] * bool(behind)
+        summary = f"{branch}, " + (", ".join(parts) + " origin" if parts else "up to date with origin")
+
+    dirty = [line[3:] for line in ctx.git("status", "--porcelain").stdout.splitlines() if line]
+    if dirty:
+        shown = ", ".join(dirty[:5]) + (f", +{len(dirty) - 5} more" if len(dirty) > 5 else "")
+        items.append(Item(plural(len(dirty), "uncommitted file"), "info", shown))
+    return Section("repo", summary, items)
+
+
+COLLECTORS = [("repo", collect_repo)]
+
+
+# --- rendering --------------------------------------------------------------
+
+def exit_code(sections: List[Section]) -> int:
+    return 2 if any(s.state != "ok" for s in sections if not s.skipped) else 0
+
+
+def summary_line(sections: List[Section]) -> str:
+    shown = [s for s in sections if not s.skipped]
+    bad = [s for s in shown if s.state != "ok"]
+    if not bad:
+        return "all caught up"
+    counts = {}
+    for section in shown:
+        for item in section.items:
+            if item.state not in ("ok", "info"):
+                counts[item.state] = counts.get(item.state, 0) + 1
+    detail = " · ".join(f"{n} {state}" for state, n in sorted(
+        counts.items(), key=lambda kv: -STATES.index(kv[0])))
+    verb = "needs" if len(bad) == 1 else "need"
+    return f"{plural(len(bad), 'section')} {verb} attention · {detail}"
+
+
+def render_terminal(sections: List[Section], ctx: Context, color: bool, verbose: bool) -> str:
+    def paint(state: str, text: str) -> str:
+        return f"\x1b[{COLORS[state]}m{text}\x1b[0m" if color else text
+
+    head = ctx.git("rev-parse", "--short", "HEAD").stdout.strip()
+    lines = [paint("info", f"dot --status · {ctx.os} · {ctx.tilde(ctx.repo)} @ {head}"), ""]
+    for section in sections:
+        if section.skipped:
+            continue
+        state = section.state
+        lines.append(f"{paint(state, MARKERS[state])} {section.name:<12} {section.summary}")
+        for item in section.items:
+            if item.state == "ok" and not verbose:
+                continue
+            text = item.label + (f"  {item.reason}" if item.reason else "")
+            text = paint(item.state, text) if item.state in ("info", "ok") else text
+            fix = f"  {paint('info', '→')} {item.fix}" if item.fix else ""
+            lines.append(f"      {text}{fix}")
+    if ctx.notes:
+        lines.append("")
+        lines.extend(paint("info", note) for note in ctx.notes)
+    lines += ["", summary_line(sections)]
+    return "\n".join(lines) + "\n"
+
+
+# --- main -------------------------------------------------------------------
+
+def run_collectors(ctx: Context) -> List[Section]:
+    sections = []
+    for name, collect in COLLECTORS:
+        try:
+            sections.append(collect(ctx))
+        except Exception as exc:  # one broken check must not hide the others
+            sections.append(Section(name, f"check failed: {exc}",
+                                    [Item(name, "unknown", str(exc))]))
+    return sections
+
+
+def main(argv: List[str]) -> int:
+    parser = argparse.ArgumentParser(prog="dot --status",
+                                     description="Is this machine caught up with the dotfiles repo?")
+    parser.add_argument("--offline", action="store_true", help="don't fetch origin")
+    parser.add_argument("-v", "--verbose", action="store_true", help="also list what's ok")
+    parser.add_argument("--html", action="store_true", help="also write and open an HTML report")
+    args = parser.parse_args(argv)
+
+    home = Path.home()
+    state_home = os.environ.get("XDG_STATE_HOME") or str(home / ".local" / "state")
+    ctx = Context(repo=Path(__file__).resolve().parent.parent, home=home,
+                  state_dir=Path(state_home) / "dotfiles", os=platform.system().lower(),
+                  offline=args.offline, run=default_run)
+    if ctx.git("rev-parse", "--is-inside-work-tree").returncode != 0:
+        print(f"dot --status: {ctx.repo} is not a git checkout", file=sys.stderr)
+        return 1
+
+    sections = run_collectors(ctx)
+    color = (sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+             and os.environ.get("TERM") != "dumb")
+    sys.stdout.write(render_terminal(sections, ctx, color=color, verbose=args.verbose))
+    return exit_code(sections)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
