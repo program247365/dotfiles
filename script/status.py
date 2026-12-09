@@ -11,6 +11,7 @@ Runs on the Python that macOS ships (3.9): stdlib only.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
 import platform
@@ -437,6 +438,41 @@ def render_terminal(sections: List[Section], ctx: Context, color: bool, verbose:
     return "\n".join(lines) + "\n"
 
 
+def render_html(sections: List[Section], ctx: Context) -> str:
+    esc = html.escape
+    head = ctx.git("rev-parse", "--short", "HEAD").stdout.strip()
+    title = f"dot --status · {ctx.os} · {ctx.tilde(ctx.repo)} @ {head}"
+    blocks = []
+    for section in sections:
+        if section.skipped:
+            continue
+        state = section.state
+        rows = []
+        for item in section.items:
+            fix = f'<span class="fix">→ <code>{esc(item.fix)}</code></span>' if item.fix else ""
+            reason = f'<span class="reason">{esc(item.reason)}</span>' if item.reason else ""
+            rows.append(f'<li class="{item.state}"><span class="label">{esc(item.label)}</span>'
+                        f"{reason}{fix}</li>")
+        body = f"<ul>{''.join(rows)}</ul>" if rows else ""
+        blocks.append(
+            f'<details{" open" if state != "ok" else ""}><summary class="{state}">'
+            f'<span class="mark">{esc(MARKERS[state])}</span>'
+            f'<span class="name">{esc(section.name)}</span>'
+            f'<span class="sum">{esc(section.summary)}</span></summary>{body}</details>')
+    if ctx.notes:
+        blocks.append('<p class="notes">' + "<br>".join(esc(n) for n in ctx.notes) + "</p>")
+    line = summary_line(sections)
+    summary = f'<div class="summary{" clean" if exit_code(sections) == 0 else ""}">{esc(line)}</div>'
+    template = (Path(__file__).resolve().parent / "status.html").read_text()
+    return (template.replace("{{title}}", esc(title)).replace("{{summary}}", summary)
+            .replace("{{sections}}", "\n  ".join(blocks)))
+
+
+def open_page(path: Path, os_name: str, run) -> bool:
+    opener = {"darwin": "open", "linux": "xdg-open"}.get(os_name)
+    return bool(opener) and run([opener, str(path)]).returncode == 0
+
+
 # --- main -------------------------------------------------------------------
 
 def run_collectors(ctx: Context) -> List[Section]:
@@ -468,6 +504,13 @@ def main(argv: List[str]) -> int:
         return 1
 
     sections = run_collectors(ctx)
+    if args.html:
+        page = ctx.state_dir / "status.html"
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(render_html(sections, ctx))
+        opened = open_page(page, ctx.os, ctx.run)
+        print(summary_line(sections) + ("" if opened else f"\nreport: {page}"))
+        return exit_code(sections)
     color = (sys.stdout.isatty() and not os.environ.get("NO_COLOR")
              and os.environ.get("TERM") != "dumb")
     sys.stdout.write(render_terminal(sections, ctx, color=color, verbose=args.verbose))

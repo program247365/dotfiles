@@ -422,5 +422,36 @@ class SkillsTest(TempHome):
         self.assertTrue(status.collect_skills(self.ctx(os_name="linux")).skipped)
 
 
+class HtmlTest(TempHome):
+    def page(self, sections):
+        return status.render_html(sections, self.ctx())
+
+    def test_html_escapes(self):
+        out = self.page([status.Section("repo", "x", [item("drift", label="<script>")])])
+        self.assertIn("&lt;script&gt;", out)
+        self.assertNotIn("<script>", out)
+
+    def test_html_self_contained(self):
+        out = self.page([status.Section("repo", "x", [item("ok")])])
+        for ref in ("http://", "https://", "src="):
+            self.assertNotIn(ref, out)
+        self.assertIn("prefers-color-scheme", out)
+
+    def test_html_sections_open_when_dirty(self):
+        out = self.page([status.Section("repo", "x", [item("drift")]),
+                         status.Section("skills", "y", [item("ok")])])
+        self.assertIn("<details open>", out)
+        self.assertEqual(out.count("<details open>"), 1)
+        self.assertIn("<details>", out)
+
+    def test_html_fix_is_code(self):
+        out = self.page([status.Section("repo", "x", [item("drift", fix="git pull --rebase")])])
+        self.assertIn("<code>git pull --rebase</code>", out)
+
+    def test_html_skips_skipped_sections(self):
+        out = self.page([status.Section("homebrew", "not used here", [], skipped=True)])
+        self.assertNotIn("homebrew", out)
+
+
 if __name__ == "__main__":
     unittest.main()

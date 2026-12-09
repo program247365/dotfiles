@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+  :root {
+    --bg: #f7f7f4; --card: #ffffff; --text: #1d2321; --muted: #6b726f; --line: #e3e5e1;
+    --ok: #1f8a4c; --drift: #b26a00; --broken: #c2362b; --unknown: #6b726f; --code: #eef0ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111614; --card: #181f1c; --text: #e4ebe7; --muted: #8b958f; --line: #26302b;
+      --ok: #4fd18a; --drift: #f2b54a; --broken: #ff6b5e; --unknown: #8b958f; --code: #222b27;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 48px 20px 64px; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .meta { color: var(--muted); font: 13px/1.4 ui-monospace, "SF Mono", Menlo, monospace; }
+  .summary { margin-top: 14px; font-weight: 600; }
+  .summary.clean { color: var(--ok); }
+  details {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  summary {
+    list-style: none; cursor: pointer; padding: 12px 16px;
+    display: grid; grid-template-columns: 22px 110px 1fr; gap: 10px; align-items: baseline;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .mark { font-weight: 700; text-align: center; }
+  .name { font-weight: 600; }
+  .sum { color: var(--muted); }
+  .ok .mark { color: var(--ok); }
+  .drift .mark { color: var(--drift); }
+  .broken .mark { color: var(--broken); }
+  .unknown .mark { color: var(--unknown); }
+  ul { list-style: none; margin: 0; padding: 0 16px 12px 48px; }
+  li { padding: 7px 0; border-top: 1px solid var(--line); }
+  li .label { font: 13px/1.4 ui-monospace, "SF Mono", Menlo, monospace; word-break: break-all; }
+  li .reason { color: var(--muted); margin-left: 8px; }
+  li.info, li.ok { color: var(--muted); }
+  li.drift .label { color: var(--drift); }
+  li.broken .label { color: var(--broken); }
+  .fix { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
+  code {
+    background: var(--code); padding: 2px 6px; border-radius: 5px; user-select: all;
+    font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; color: var(--text);
+  }
+  .notes { margin-top: 18px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Is this machine caught up?</h1>
+    <div class="meta">{{title}}</div>
+    {{summary}}
+  </header>
+  {{sections}}
+</main>
+</body>
+</html>
