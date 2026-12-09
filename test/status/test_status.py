@@ -293,5 +293,70 @@ class LinksTest(TempHome):
         self.assertEqual(section.items[0].fix, "compare with the repo, then delete")
 
 
+CHECK_MISSING = """brew bundle can't satisfy your Brewfile's dependencies.
+→ Formula nonexistent-zzz needs to be installed.
+Satisfy missing dependencies with `brew bundle install`.
+"""
+
+
+def fake_brew(check=(0, "The Brewfile's dependencies are satisfied.\n"), cleanup="",
+              check_stderr=""):
+    """A Context.run that answers brew commands and runs everything else for real."""
+    def run(args, cwd=None, timeout=None, env=None):
+        if args[:1] == ["brew"]:
+            if args[1:3] == ["bundle", "check"]:
+                return subprocess.CompletedProcess(args, check[0], check[1], check_stderr)
+            if args[1:3] == ["bundle", "cleanup"]:
+                return subprocess.CompletedProcess(args, 0, cleanup, "")
+            return subprocess.CompletedProcess(args, 0, "Homebrew 6.0.0\n", "")
+        return status.default_run(args, cwd=cwd, timeout=timeout, env=env)
+    return run
+
+
+class HomebrewTest(TempHome):
+    def darwin(self, run):
+        ctx = self.ctx(os_name="darwin")
+        ctx.run = run
+        return ctx
+
+    def test_effective_brewfile_skip_and_local(self):
+        (self.repo / "Brewfile").write_text("brew 'a'\ncask 'b'\n")
+        skip, local = self.tmp / "brew-skip", self.tmp / "Brewfile.local"
+        skip.write_text("cask 'b'\n")
+        local.write_text("brew 'c'\n")
+        text = status.effective_brewfile(self.repo, skip, local)
+        self.assertIn("brew 'a'", text)
+        self.assertIn("brew 'c'", text)
+        self.assertNotIn("'b'", text)
+
+    def test_homebrew_missing_is_drift(self):
+        (self.repo / "Brewfile").write_text("brew 'nonexistent-zzz'\n")
+        section = status.collect_homebrew(self.darwin(fake_brew(check=(1, CHECK_MISSING))))
+        self.assertEqual(section.state, "drift")
+        missing = [i for i in section.items if i.state == "drift"]
+        self.assertEqual(missing[0].label, "formula nonexistent-zzz")
+        self.assertEqual(missing[0].fix, "dot")
+
+    def test_homebrew_extras_are_info(self):
+        (self.repo / "Brewfile").write_text("brew 'a'\n")
+        run = fake_brew(cleanup="Would uninstall casks:\nalfred\narc\n")
+        section = status.collect_homebrew(self.darwin(run))
+        self.assertEqual(section.state, "ok")
+        infos = [i for i in section.items if i.state == "info"]
+        self.assertEqual(len(infos), 1)
+        self.assertEqual(infos[0].label, "2 installed, not in the Brewfile")
+        self.assertIn("cask alfred, cask arc", infos[0].reason)
+
+    def test_homebrew_missing_reported_on_stderr(self):
+        (self.repo / "Brewfile").write_text("brew 'nonexistent-zzz'\n")
+        run = fake_brew(check=(1, ""), check_stderr=CHECK_MISSING)
+        section = status.collect_homebrew(self.darwin(run))
+        self.assertEqual([i.label for i in section.items if i.state == "drift"],
+                         ["formula nonexistent-zzz"])
+
+    def test_homebrew_skipped_on_linux(self):
+        self.assertTrue(status.collect_homebrew(self.ctx(os_name="linux")).skipped)
+
+
 if __name__ == "__main__":
     unittest.main()

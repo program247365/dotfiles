@@ -13,8 +13,10 @@ from __future__ import annotations
 import argparse
 import os
 import platform
+import re
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -280,8 +282,73 @@ def collect_leftovers(ctx: Context) -> Section:
     return Section("leftovers", plural(len(items), "backup") if items else "none", items)
 
 
+def effective_brewfile(repo: Path, skip_file: Path, local_file: Path) -> str:
+    """The Brewfile as homebrew/install.zsh installs it: brew-skip lines dropped
+    (fixed-substring match, like grep -v -F -f), Brewfile.local appended."""
+    def read(path: Path) -> str:
+        try:
+            return path.read_text()
+        except OSError:
+            return ""
+    skips = [line for line in read(skip_file).splitlines() if line]
+    kept = [line for line in read(repo / "Brewfile").splitlines()
+            if not any(skip in line for skip in skips)]
+    return "\n".join(kept) + "\n" + read(local_file)
+
+
+def collect_homebrew(ctx: Context) -> Section:
+    if ctx.os != "darwin" or ctx.run(["brew", "--version"]).returncode != 0:
+        return Section("homebrew", "not used here", [], skipped=True)
+    config = ctx.home / ".config" / "dotfiles"
+    text = effective_brewfile(
+        ctx.repo,
+        Path(os.environ.get("DOTFILES_BREW_SKIP") or config / "brew-skip"),
+        Path(os.environ.get("DOTFILES_BREW_LOCAL") or config / "Brewfile.local"))
+    entries = sum(1 for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#"))
+
+    env = {"HOMEBREW_NO_AUTO_UPDATE": "1", "HOMEBREW_NO_ENV_HINTS": "1"}
+    with tempfile.NamedTemporaryFile("w", suffix=".Brewfile") as brewfile:
+        brewfile.write(text)
+        brewfile.flush()
+        check = ctx.run(["brew", "bundle", "check", "--no-upgrade", "--verbose",
+                         f"--file={brewfile.name}"], timeout=120, env=env)
+        cleanup = ctx.run(["brew", "bundle", "cleanup", f"--file={brewfile.name}"],
+                          timeout=120, env=env)
+
+    items = []
+    for line in (check.stdout + check.stderr).splitlines():  # brew prints these on stderr
+        found = re.match(r"^→ (\w+) (\S+) needs to be installed", line)
+        if found:
+            items.append(Item(f"{found.group(1).lower()} {found.group(2)}", "drift",
+                              "in the Brewfile, not installed", "dot"))
+    if check.returncode != 0 and not items:
+        items.append(Item("brew bundle check failed", "unknown",
+                          (check.stderr or check.stdout).strip()[:200]))
+
+    kind, extras = None, []
+    for line in cleanup.stdout.splitlines():
+        header = re.match(r"^Would (?:uninstall (formulae|casks)|(untap)):?$", line.strip())
+        if header:
+            kind = {"formulae": "formula", "casks": "cask"}.get(header.group(1) or "", "tap")
+        elif kind and line.strip() and " " not in line.strip():
+            extras.append(f"{kind} {line.strip()}")
+        else:
+            kind = None
+    if extras:
+        # One line, not one per package: a Mac collects many of these, and they
+        # don't mean the Mac is behind.
+        shown = ", ".join(extras[:6]) + (f", +{len(extras) - 6} more" if len(extras) > 6 else "")
+        items.append(Item(f"{len(extras)} installed, not in the Brewfile", "info",
+                          f"{shown} (keep: Brewfile.local; else brew uninstall)"))
+
+    missing = sum(1 for item in items if item.state == "drift")
+    summary = f"{missing} missing of {entries} entries" if missing else f"{entries} entries"
+    return Section("homebrew", summary, items)
+
+
 COLLECTORS = [("repo", collect_repo), ("last run", collect_last_run),
-              ("links", collect_links), ("leftovers", collect_leftovers)]
+              ("homebrew", collect_homebrew), ("links", collect_links),
+              ("leftovers", collect_leftovers)]
 
 
 # --- rendering --------------------------------------------------------------
