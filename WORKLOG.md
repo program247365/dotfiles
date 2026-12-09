@@ -826,3 +826,9 @@
 ## 2026-12-08: Omarchy base VMs rebuilt from the ISO
 - The two Omarchy bases are now a fresh install from the 4.6.0 aarch64 ISO (user `dev`, sshd enabled, port 22 open, the test key), replacing the ones made by undoing a test install. The `-zsh` twin is a clone of it with zsh from pacman. All eight cases pass on them.
 - This supersedes the first "revisit" item of the entry above.
+
+## 2026-12-04: Put the rex CLI on PATH outside Rex panes
+- rex/install.darwin.sh links Rex's bundled CLI into `~/.local/bin/rex`.
+  Rex only puts `rex` on PATH inside its own panes; `rex -S ssh://...` runs it
+  non-interactively on the far end and fails with "unexpected end of JSON
+  input" when it's missing.

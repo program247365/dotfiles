@@ -21,6 +21,19 @@ link "$DOTFILES_REX/init.lua" "$HOME/.config/rex/init.lua"
 # so Rex's saves land in this repo.
 link "$DOTFILES_REX/Shortcuts" "$HOME/Library/Application Support/com.superlogical.rex/Shortcuts"
 
+# Rex puts its CLI on PATH only inside its own panes. Hosts reached over ssh
+# (`rex -S ssh://...`, the app's host list) run `rex` non-interactively to find
+# the server, and fail with "unexpected end of JSON input" when it's missing.
+# Rex's ssh lookup checks ~/.local/bin even when it isn't on PATH (per its
+# remote-access docs). The server keeps the CLI in Versions/Current, which
+# survives its updates.
+REX_CLI="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+if [ -x "$REX_CLI" ]; then
+  link "$REX_CLI" "$HOME/.local/bin/rex"
+else
+  echo "  [note] open Rex once to install its server, then re-run to link the rex CLI"
+fi
+
 # Rex has no Homebrew cask. Install the latest stable DMG from its update
 # feed; after that, Rex updates itself.
 if [ ! -d "$REX_APP" ]; then
