@@ -11,6 +11,7 @@ Runs on the Python that macOS ships (3.9): stdlib only.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import platform
 import re
@@ -346,9 +347,47 @@ def collect_homebrew(ctx: Context) -> Section:
     return Section("homebrew", summary, items)
 
 
+def read_skills_manifest(path: Path) -> dict:
+    """skills.txt as {skill name: pinned commit}; lines are `<owner/repo>#<sha> <name>`."""
+    pins = {}
+    for line in path.read_text().splitlines():
+        fields = line.split()
+        if len(fields) == 2 and not line.startswith("#") and "#" in fields[0]:
+            pins[fields[1]] = fields[0].split("#", 1)[1]
+    return pins
+
+
+def collect_skills(ctx: Context) -> Section:
+    """Read-only twin of the check at the end of agents/claude/install.darwin.sh."""
+    skills_dir = ctx.home / ".claude" / "skills"
+    if ctx.os != "darwin" or not skills_dir.parent.is_dir():
+        return Section("skills", "not used here", [], skipped=True)
+    pins = read_skills_manifest(ctx.repo / "agents" / "claude" / "skills.txt")
+    lock_path = ctx.home / ".agents" / ".skill-lock.json"
+    try:
+        lock = json.loads(lock_path.read_text()).get("skills", {})
+    except (OSError, ValueError):
+        lock = {}
+
+    items = []
+    for name, pin in sorted(pins.items()):
+        installed = lock.get(name, {}).get("ref") or ""
+        if not os.path.lexists(skills_dir / name):
+            items.append(Item(name, "drift", "pinned, not installed", "dot"))
+        elif installed and installed != pin:
+            items.append(Item(name, "drift", f"installed at {installed[:7]}, pinned at {pin[:7]}",
+                              f"delete ~/.claude/skills/{name}, then run dot"))
+        else:
+            items.append(Item(name, "ok"))
+    for name in sorted(set(lock) - set(pins)):
+        if os.path.lexists(skills_dir / name):
+            items.append(Item(name, "info", "installed, not in skills.txt: other Macs won't get it"))
+    return Section("skills", f"{len(pins)} pinned", items)
+
+
 COLLECTORS = [("repo", collect_repo), ("last run", collect_last_run),
               ("homebrew", collect_homebrew), ("links", collect_links),
-              ("leftovers", collect_leftovers)]
+              ("skills", collect_skills), ("leftovers", collect_leftovers)]
 
 
 # --- rendering --------------------------------------------------------------

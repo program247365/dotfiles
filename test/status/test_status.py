@@ -1,6 +1,7 @@
 """Tests for script/status.py (`dot --status`). Run: make status"""
 
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -356,6 +357,69 @@ class HomebrewTest(TempHome):
 
     def test_homebrew_skipped_on_linux(self):
         self.assertTrue(status.collect_homebrew(self.ctx(os_name="linux")).skipped)
+
+
+class SkillsTest(TempHome):
+    PIN_A = "a" * 40
+    PIN_B = "b" * 40
+
+    def setUp(self):
+        super().setUp()
+        manifest = self.repo / "agents/claude/skills.txt"
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text(f"# comment\n\nowner/repo#{self.PIN_A} alpha\nowner/repo#{self.PIN_B} beta\n")
+        (self.home / ".claude/skills").mkdir(parents=True)
+        (self.home / ".agents").mkdir()
+
+    def install(self, name, ref=None):
+        (self.home / ".claude/skills" / name).mkdir()
+        lock = self.home / ".agents/.skill-lock.json"
+        data = json.loads(lock.read_text()) if lock.exists() else {"skills": {}}
+        data["skills"][name] = {"ref": ref} if ref else {}
+        lock.write_text(json.dumps(data))
+
+    def collect(self):
+        return status.collect_skills(self.ctx(os_name="darwin"))
+
+    def test_read_skills_manifest(self):
+        self.assertEqual(status.read_skills_manifest(self.repo / "agents/claude/skills.txt"),
+                         {"alpha": self.PIN_A, "beta": self.PIN_B})
+
+    def test_skills_all_pinned_ok(self):
+        self.install("alpha", self.PIN_A)
+        self.install("beta", self.PIN_B)
+        self.assertEqual(self.collect().state, "ok")
+
+    def test_skill_missing_is_drift(self):
+        self.install("alpha", self.PIN_A)
+        section = self.collect()
+        self.assertEqual(section.state, "drift")
+        beta = [i for i in section.items if i.label == "beta"][0]
+        self.assertEqual(beta.fix, "dot")
+
+    def test_skill_off_pin_is_drift(self):
+        self.install("alpha", "abc1234" + "0" * 33)
+        self.install("beta", self.PIN_B)
+        alpha = [i for i in self.collect().items if i.label == "alpha"][0]
+        self.assertEqual(alpha.state, "drift")
+        self.assertIn("installed at abc1234, pinned at aaaaaaa", alpha.reason)
+        self.assertEqual(alpha.fix, "delete ~/.claude/skills/alpha, then run dot")
+
+    def test_skill_without_ref_is_ok(self):
+        self.install("alpha")
+        self.install("beta", self.PIN_B)
+        self.assertEqual(self.collect().state, "ok")
+
+    def test_unlisted_skill_is_info(self):
+        self.install("alpha", self.PIN_A)
+        self.install("beta", self.PIN_B)
+        self.install("gamma", "c" * 40)
+        section = self.collect()
+        self.assertEqual(section.state, "ok")
+        self.assertEqual([i.label for i in section.items if i.state == "info"], ["gamma"])
+
+    def test_skills_skipped_on_linux(self):
+        self.assertTrue(status.collect_skills(self.ctx(os_name="linux")).skipped)
 
 
 if __name__ == "__main__":
