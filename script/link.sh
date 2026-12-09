@@ -10,6 +10,10 @@
 link() {
   local source="$1" target="$2" label backup
   label="$(echo "$target" | sed "s|^$HOME|~|")"
+  # `dot` sets DOTFILES_LINK_LOG so `dot --status` can check every link later.
+  if [ -n "${DOTFILES_LINK_LOG:-}" ]; then
+    printf '%s\t%s\n' "$source" "$target" >> "$DOTFILES_LINK_LOG" 2>/dev/null || true
+  fi
 
   if [ ! -e "$source" ]; then
     echo "  [skip] $label (missing source $source)"
