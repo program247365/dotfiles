@@ -16,6 +16,7 @@ import platform
 import subprocess
 import sys
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, List
 
@@ -113,7 +114,82 @@ def collect_repo(ctx: Context) -> Section:
     return Section("repo", summary, items)
 
 
-COLLECTORS = [("repo", collect_repo)]
+def read_last_run(path: Path) -> dict:
+    """The key=value lines `dot` writes when it finishes; {} if there's no record."""
+    try:
+        text = path.read_text()
+    except OSError:
+        return {}
+    return dict(line.split("=", 1) for line in text.splitlines() if "=" in line)
+
+
+def age(iso_time: str) -> str:
+    try:
+        then = datetime.strptime(iso_time, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return "at an unknown time"
+    seconds = (datetime.now(timezone.utc) - then).total_seconds()
+    for unit, size in (("day", 86400), ("hour", 3600), ("minute", 60)):
+        if seconds >= size:
+            return plural(int(seconds // size), unit) + " ago"
+    return "just now"
+
+
+def migration_applies(name: str, os_name: str) -> bool:
+    parts = name.split(".")
+    return len(parts) < 3 or parts[-2] not in ("darwin", "linux") or parts[-2] == os_name
+
+
+def changed_topics(ctx: Context, since: str) -> tuple:
+    """(topics dot would act on, new migrations) changed between `since` and HEAD."""
+    installer_names = ("install.sh", f"install.{ctx.os}.sh")
+    with_installer = {path.split("/")[0] for path in ctx.git("ls-files").stdout.splitlines()
+                      if "/" in path and path.rsplit("/", 1)[-1] in installer_names}
+    added = set(ctx.git("diff", "--name-only", "--diff-filter=A", f"{since}..HEAD").stdout.split("\n"))
+    topics, migrations = set(), []
+    for path in ctx.git("diff", "--name-only", f"{since}..HEAD").stdout.splitlines():
+        top = path.split("/")[0]
+        if top == "migrations":
+            name = path.rsplit("/", 1)[-1]
+            if migration_applies(name, ctx.os):
+                if path in added:
+                    migrations.append(name)
+                else:
+                    topics.add(top)
+        elif (top in with_installer or top in ("script", "bin") or path.endswith(".symlink")
+              or (top == "Brewfile" and ctx.os == "darwin")):
+            topics.add(top)
+    return sorted(topics), sorted(migrations)
+
+
+def collect_last_run(ctx: Context) -> Section:
+    record = read_last_run(ctx.state_dir / "last-run")
+    if not record:
+        return Section("last run", "no run recorded",
+                       [Item("last run", "unknown", "no run recorded; run dot once", "dot")])
+    sha = record.get("commit", "")
+    if not sha or ctx.git("cat-file", "-e", f"{sha}^{{commit}}").returncode != 0:
+        return Section("last run", "unknown commit",
+                       [Item("last run's commit", "unknown", "not in this repo; run dot", "dot")])
+
+    items = []
+    if record.get("status", "0") != "0":
+        items.append(Item("last dot run had installer failures", "drift",
+                          "see dot's output", "dot"))
+    summary = f"{sha[:7]}, {age(record.get('time', ''))}"
+    since = int(ctx.git("rev-list", "--count", f"{sha}..HEAD").stdout.strip() or 0)
+    if since:
+        summary += f" · {plural(since, 'commit')} since"
+        topics, migrations = changed_topics(ctx, sha)
+        if topics:
+            items.append(Item("changed: " + ", ".join(topics), "drift", fix="dot"))
+        items += [Item(f"new migration: {name}", "drift", fix="dot") for name in migrations]
+        if not topics and not migrations:
+            items.append(Item(f"{plural(since, 'commit')} since, none that dot acts on", "info"))
+    return Section("last run", summary, items)
+
+
+COLLECTORS = [("repo", collect_repo), ("last run", collect_last_run)]
 
 
 # --- rendering --------------------------------------------------------------

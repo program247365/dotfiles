@@ -135,5 +135,75 @@ class RenderTest(TempHome):
         self.assertIn("1 section needs attention", out.rstrip().splitlines()[-1])
 
 
+class LastRunTest(TempHome):
+    def write_last_run(self, text):
+        state = self.home / ".local/state/dotfiles"
+        state.mkdir(parents=True, exist_ok=True)
+        (state / "last-run").write_text(text)
+
+    def record(self, sha, code=0):
+        self.write_last_run(f"commit={sha}\ntime=2026-12-04T10:00:00Z\nstatus={code}\nos=linux\n")
+
+    def head(self):
+        return git(self.repo, "rev-parse", "HEAD")
+
+    def test_last_run_missing(self):
+        section = status.collect_last_run(self.ctx())
+        self.assertEqual(section.state, "unknown")
+        self.assertIn("no run recorded", " ".join(i.reason for i in section.items))
+        self.assertIn("dot", [i.fix for i in section.items])
+
+    def test_last_run_current(self):
+        self.record(self.head())
+        section = status.collect_last_run(self.ctx())
+        self.assertEqual(section.state, "ok")
+        self.assertIn(self.head()[:7], section.summary)
+
+    def test_last_run_irrelevant_commits_ok(self):
+        self.record(self.head())
+        commit(self.repo, "WORKLOG.md")
+        commit(self.repo, "docs/x.md")
+        section = status.collect_last_run(self.ctx())
+        self.assertEqual(section.state, "ok")
+        self.assertIn("none that dot acts on",
+                      " ".join(i.label + i.reason for i in section.items if i.state == "info"))
+
+    def test_last_run_relevant_changes_drift(self):
+        commit(self.repo, "zsh/install.linux.sh", "#!/bin/sh\n")
+        self.record(self.head())
+        commit(self.repo, "zsh/aliases.zsh")
+        commit(self.repo, "migrations/2026-12-10-x.linux.zsh")
+        section = status.collect_last_run(self.ctx())
+        self.assertEqual(section.state, "drift")
+        text = " ".join(i.label + " " + i.reason for i in section.items)
+        self.assertIn("zsh", text)
+        self.assertIn("new migration: 2026-12-10-x.linux.zsh", text)
+        self.assertIn("dot", [i.fix for i in section.items])
+
+    def test_last_run_other_os_topic_ignored(self):
+        commit(self.repo, "rex/install.darwin.sh", "#!/bin/sh\n")
+        self.record(self.head())
+        commit(self.repo, "rex/init.lua")
+        commit(self.repo, "migrations/2026-12-10-y.darwin.zsh")
+        self.assertEqual(status.collect_last_run(self.ctx()).state, "ok")
+
+    def test_last_run_failed_status(self):
+        self.record(self.head(), code=1)
+        section = status.collect_last_run(self.ctx())
+        self.assertEqual(section.state, "drift")
+        self.assertIn("last dot run had installer failures",
+                      " ".join(i.label + i.reason for i in section.items))
+
+    def test_last_run_commit_unknown(self):
+        self.record("0" * 40)
+        section = status.collect_last_run(self.ctx())
+        self.assertEqual(section.state, "unknown")
+        self.assertIn("not in this repo", " ".join(i.label + i.reason for i in section.items))
+
+    def test_last_run_partial_file(self):
+        self.write_last_run("commit=\n\n")
+        self.assertEqual(status.collect_last_run(self.ctx()).state, "unknown")
+
+
 if __name__ == "__main__":
     unittest.main()
