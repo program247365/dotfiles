@@ -75,15 +75,13 @@ echo "› $ZSH/script/install"
 install_status=0
 $ZSH/script/install || install_status=$?
 
-# The installers ran, so this run's links and commit become the record. A dot
-# that stopped before here leaves the previous record as it was.
+# The installers ran, so this run's links become the record. A dot that
+# stopped before here leaves the previous record as it was.
+record_run=
 if [ -n "${DOTFILES_LINK_LOG:-}" ]; then
 	mv -f "$DOTFILES_LINK_LOG" "$state_dir/links" 2>/dev/null || true
 	unset DOTFILES_LINK_LOG
-	printf 'commit=%s\ntime=%s\nstatus=%s\nos=%s\n' \
-		"$(git -C "$ZSH" rev-parse HEAD 2>/dev/null)" \
-		"$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$install_status" "$os" \
-		> "$state_dir/last-run" 2>/dev/null || true
+	record_run=1
 fi
 
 # Run migrations: unsuffixed ones everywhere, *.darwin.zsh and *.linux.zsh on
@@ -108,6 +106,14 @@ fi
 echo "› kit index"
 if command -v kit >/dev/null 2>&1; then
   kit index
+fi
+
+# Written last, so a failed migration counts as a failed run.
+if [ -n "$record_run" ]; then
+	printf 'commit=%s\ntime=%s\nstatus=%s\nos=%s\n' \
+		"$(git -C "$ZSH" rev-parse HEAD 2>/dev/null)" \
+		"$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$install_status" "$os" \
+		2>/dev/null > "$state_dir/last-run" || true
 fi
 
 exit $install_status

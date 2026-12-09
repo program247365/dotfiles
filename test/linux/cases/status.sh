@@ -32,3 +32,9 @@ rm "$state/last-run"
 code=0; out="$("$dot" --status --offline 2>&1)" || code=$?
 assert_eq "$code" 2 "status with no last-run"
 assert_contains "$out" "[?]" "unknown marker"
+
+# A failing migration makes the recorded run a failed one.
+printf '#!/usr/bin/env zsh\nexit 1\n' > "$HOME/.dotfiles/migrations/2099-01-01-fail.zsh"
+chmod +x "$HOME/.dotfiles/migrations/2099-01-01-fail.zsh"
+"$HOME/.dotfiles/bin/dot" >/dev/null 2>&1 && fail "dot should fail with a failing migration"
+assert_contains "$(cat "$state/last-run")" "status=1" "failed migration recorded"

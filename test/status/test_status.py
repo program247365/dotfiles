@@ -355,6 +355,23 @@ class HomebrewTest(TempHome):
         self.assertEqual([i.label for i in section.items if i.state == "drift"],
                          ["formula nonexistent-zzz"])
 
+    def test_homebrew_not_found_on_darwin_is_unknown(self):
+        def no_brew(args, cwd=None, timeout=None, env=None):
+            if args[0].endswith("brew"):
+                return subprocess.CompletedProcess(args, 127, "", "not found")
+            return status.default_run(args, cwd=cwd, timeout=timeout, env=env)
+        section = status.collect_homebrew(self.darwin(no_brew))
+        self.assertFalse(section.skipped)
+        self.assertEqual(section.state, "unknown")
+        self.assertIn("brew not found", " ".join(i.label for i in section.items))
+
+    def test_homebrew_missing_app_with_spaces(self):
+        (self.repo / "Brewfile").write_text("mas 'Spark Mail', id: 1\nbrew 'x'\n")
+        out = "→ App Spark Mail needs to be installed.\n→ Formula x needs to be installed.\n"
+        section = status.collect_homebrew(self.darwin(fake_brew(check=(1, ""), check_stderr=out)))
+        self.assertEqual([i.label for i in section.items if i.state == "drift"],
+                         ["app Spark Mail", "formula x"])
+
     def test_homebrew_skipped_on_linux(self):
         self.assertTrue(status.collect_homebrew(self.ctx(os_name="linux")).skipped)
 
@@ -405,10 +422,19 @@ class SkillsTest(TempHome):
         self.assertIn("installed at abc1234, pinned at aaaaaaa", alpha.reason)
         self.assertEqual(alpha.fix, "delete ~/.claude/skills/alpha, then run dot")
 
-    def test_skill_without_ref_is_ok(self):
+    def test_skill_without_ref_is_unknown(self):
         self.install("alpha")
         self.install("beta", self.PIN_B)
-        self.assertEqual(self.collect().state, "ok")
+        section = self.collect()
+        self.assertEqual(section.state, "unknown")
+        alpha = [i for i in section.items if i.label == "alpha"][0]
+        self.assertIn("pin can't be verified", alpha.reason)
+        self.assertEqual(alpha.fix, "delete ~/.claude/skills/alpha, then run dot")
+
+    def test_skills_without_lock_are_unknown(self):
+        (self.home / ".claude/skills/alpha").mkdir()
+        (self.home / ".claude/skills/beta").mkdir()
+        self.assertEqual(self.collect().state, "unknown")
 
     def test_unlisted_skill_is_info(self):
         self.install("alpha", self.PIN_A)

@@ -299,8 +299,15 @@ def effective_brewfile(repo: Path, skip_file: Path, local_file: Path) -> str:
 
 
 def collect_homebrew(ctx: Context) -> Section:
-    if ctx.os != "darwin" or ctx.run(["brew", "--version"]).returncode != 0:
+    if ctx.os != "darwin":
         return Section("homebrew", "not used here", [], skipped=True)
+    # `dot --status` runs before dot puts brew on PATH, so also try where brew
+    # installs itself.
+    brew = next((path for path in ("brew", "/opt/homebrew/bin/brew", "/usr/local/bin/brew")
+                 if ctx.run([path, "--version"]).returncode == 0), None)
+    if not brew:
+        return Section("homebrew", "brew not found",
+                       [Item("brew not found", "unknown", "can't check the Brewfile", "dot")])
     config = ctx.home / ".config" / "dotfiles"
     text = effective_brewfile(
         ctx.repo,
@@ -312,14 +319,14 @@ def collect_homebrew(ctx: Context) -> Section:
     with tempfile.NamedTemporaryFile("w", suffix=".Brewfile") as brewfile:
         brewfile.write(text)
         brewfile.flush()
-        check = ctx.run(["brew", "bundle", "check", "--no-upgrade", "--verbose",
+        check = ctx.run([brew, "bundle", "check", "--no-upgrade", "--verbose",
                          f"--file={brewfile.name}"], timeout=120, env=env)
-        cleanup = ctx.run(["brew", "bundle", "cleanup", f"--file={brewfile.name}"],
+        cleanup = ctx.run([brew, "bundle", "cleanup", f"--file={brewfile.name}"],
                           timeout=120, env=env)
 
     items = []
     for line in (check.stdout + check.stderr).splitlines():  # brew prints these on stderr
-        found = re.match(r"^→ (\w+) (\S+) needs to be installed", line)
+        found = re.match(r"^→ (\w+) (.+?) needs to be installed", line)
         if found:
             items.append(Item(f"{found.group(1).lower()} {found.group(2)}", "drift",
                               "in the Brewfile, not installed", "dot"))
@@ -377,6 +384,10 @@ def collect_skills(ctx: Context) -> Section:
             items.append(Item(name, "drift", "pinned, not installed", "dot"))
         elif installed and installed != pin:
             items.append(Item(name, "drift", f"installed at {installed[:7]}, pinned at {pin[:7]}",
+                              f"delete ~/.claude/skills/{name}, then run dot"))
+        elif not installed:
+            # Older installs, or no lock at all: nothing to compare with the pin.
+            items.append(Item(name, "unknown", "pin can't be verified (no recorded commit)",
                               f"delete ~/.claude/skills/{name}, then run dot"))
         else:
             items.append(Item(name, "ok"))
