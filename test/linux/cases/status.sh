@@ -12,3 +12,23 @@ assert_contains "$(cat "$state/last-run")" "commit=$head" "last-run commit"
 assert_contains "$(cat "$state/last-run")" "os=linux" "last-run os"
 grep -q "	$HOME/.zshrc\$" "$state/links" || fail "links lacks ~/.zshrc"
 [ ! -e "$state/links.new" ] || fail "links.new left behind"
+
+dot="$HOME/.dotfiles/bin/dot"
+code=0; out="$("$dot" --status --offline 2>&1)" || code=$?
+assert_eq "$code" 0 "status after install: $out"
+
+rm "$HOME/.zshrc"
+code=0; out="$("$dot" --status --offline 2>&1)" || code=$?
+assert_eq "$code" 2 "status with ~/.zshrc removed"
+assert_contains "$out" "missing" "missing link reported"
+
+"$HOME/.dotfiles/install.sh" >/dev/null 2>&1 || fail "reinstall failed"
+rm "$HOME/.gitignore"; echo x > "$HOME/.gitignore"
+code=0; out="$("$dot" --status --offline 2>&1)" || code=$?
+assert_eq "$code" 2 "status with ~/.gitignore overwritten"
+assert_contains "$out" "overwritten" "overwritten link reported"
+
+rm "$state/last-run"
+code=0; out="$("$dot" --status --offline 2>&1)" || code=$?
+assert_eq "$code" 2 "status with no last-run"
+assert_contains "$out" "[?]" "unknown marker"

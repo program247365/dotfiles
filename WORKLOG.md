@@ -833,6 +833,13 @@
   non-interactively on the far end and fails with "unexpected end of JSON
   input" when it's missing.
 
+## 2026-12-09: dot --status
+- New read-only `dot --status` (`script/status.py`, stdlib Python 3.9+): is this machine caught up with the repo? Sections: repo vs origin, last dot run vs HEAD, Homebrew, links, Claude skills, leftover `.pre-dotfiles` backups. Exit 0 caught up, 2 not, 1 broken. `--offline`, `-v`, `--html` (page in `~/.local/state/dotfiles/status.html`).
+- `dot` now records `last-run` (commit, time, status, os) and every `link` call (`links`) in `~/.local/state/dotfiles/`. A dot that stops before the installers finish leaves the old record.
+- Decided: Python, not bash, because one data model renders to terminal and HTML. Links come from the record `link()` writes, because half the `link` calls pass variables. Uncommitted files, unpushed commits, extra brews and unlisted skills are info only, so "caught up" means "got the repo's changes". Extra brews collapse to one line (this Mac has 321).
+- `make check` runs the unit tests (`make status`); `test/linux/cases/status.sh` covers it end to end; the test image has python3. Design and plan: `docs/superpowers/specs/` and `docs/superpowers/plans/` (2026-12-09).
+- Revisit: npm, cargo and curl installs are only covered indirectly (their installer changed since the last dot). Links from installers show as unknown on each Mac until `dot` runs once with this change. Not yet run in the Tart VMs (Tart isn't installed on this Mac).
+
 ## 2026-12-10: repo-report: skip covers worklogs, scan every repo folder
 - First run from a fresh session worked end to end, but showed two gaps. `--skip` only kept transcripts unread, so a skipped repo's `WORKLOG.md` still reached the session; `collect.py` now leaves that repo's WORKLOG and TODO unread too and the footer says so. The skill also did not say which directories to scan, so the fresh run missed a repo outside the code folder; `SKILL.md` now says to scan every folder that holds repos and list them under Limits.
 - Decided: `--skip` matches on the repo path as well as the transcript folder name, so a skipped repo with no transcripts is still marked as skipped.

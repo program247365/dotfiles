@@ -5,7 +5,7 @@ ARG ZSH=1
 ARG SUDO=1
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git sudo curl ca-certificates less vim-tiny \
+ && apt-get install -y --no-install-recommends git sudo curl ca-certificates less vim-tiny python3 \
  && if [ "$ZSH" = 1 ]; then apt-get install -y --no-install-recommends zsh; fi
 
 RUN useradd -m -s /bin/bash dev \

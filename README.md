@@ -18,6 +18,8 @@ script/bootstrap
 
 On the first run, a picker asks which Brewfile entries to install on this machine. Deselected entries are remembered in `~/.config/dotfiles/brew-skip`. Run `dot --select-brews` to pick again: it offers to uninstall anything you deselect that is installed, then installs what you selected. Brews only one machine wants go in that machine's `~/.config/dotfiles/Brewfile.local` (not in git), installed after the Brewfile; with a skip entry, that swaps one entry for another (say, a formula for a cask).
 
+Run `dot --status` to see whether this machine is caught up with the repo without changing anything: commits behind origin, whether `dot` has run since the last relevant change, missing Brewfile entries, broken or overwritten links, Claude skills off their pins, and leftover `.pre-dotfiles` backups. It exits 0 when caught up and 2 when not. `--offline` skips the fetch, `-v` also lists what's fine, and `--html` opens the same report as a page.
+
 ## On a Linux box
 
 ```sh

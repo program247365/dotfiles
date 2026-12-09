@@ -75,7 +75,8 @@ don't add a `CLAUDE.md` at the root, or Claude stops reading this one.
 ## Verify
 
 Run `make check` before calling a change done. It runs `bash -n` / `zsh -n`
-over every tracked shell file, then the Linux install cases in containers
+over every tracked shell file, then the `dot --status` unit tests
+(`make status`, `test/status/`), then the Linux install cases in containers
 (`make linux CASES="git handoff"` runs named ones). Without Docker the
 container part is skipped with a loud note: say so when you report.
 
@@ -85,6 +86,11 @@ A change to what runs on Linux also has to pass in real VMs:
 `linux-vm-check` skill (`agents/claude/home/skills/linux-vm-check/`) has the
 base VMs, how a run works and the traps. A container has no desktop and no
 distro shell setup, so it misses what those break.
+
+`dot --status` is the read-only "is this machine caught up" report
+(`script/status.py`, design in `docs/superpowers/specs/`). It relies on `dot`
+recording its last run and every `link` call in
+`~/.local/state/dotfiles/`, so new installers must create links with `link`.
 
 `make check` does not run anything on the Mac. For a Mac change:
 
