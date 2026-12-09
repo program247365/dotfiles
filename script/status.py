@@ -189,7 +189,99 @@ def collect_last_run(ctx: Context) -> Section:
     return Section("last run", summary, items)
 
 
-COLLECTORS = [("repo", collect_repo), ("last run", collect_last_run)]
+LINK_STATES = {"ok": "ok", "missing": "drift", "wrong target": "drift", "overwritten": "drift",
+               "broken": "broken", "source gone": "broken", "waiting": "info"}
+
+
+def read_links(path: Path) -> list:
+    """The `source<TAB>target` pairs `link()` recorded on the last dot run."""
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return []
+    pairs = []
+    for line in lines:
+        fields = line.split("\t")
+        if len(fields) == 2 and all(fields):
+            pair = (Path(fields[0]), Path(fields[1]))
+            if pair not in pairs:
+                pairs.append(pair)
+    return pairs
+
+
+def inside(path: Path, directory: Path) -> bool:
+    """Whether path is under directory, following links in whatever part of it exists."""
+    existing = path
+    while not existing.exists() and existing != existing.parent:
+        existing = existing.parent
+    real = Path(os.path.realpath(existing)) / path.relative_to(existing)
+    root = Path(os.path.realpath(directory))
+    return real == root or root in real.parents
+
+
+def link_state(source: Path, target: Path, repo: Path) -> tuple:
+    """(kind, detail): kind is a LINK_STATES key, worded the way `link()` would fix it."""
+    if not source.exists():
+        if inside(source, repo):
+            return "source gone", "its source left the repo"
+        return "waiting", f"for {source}"
+    if not os.path.lexists(target):
+        return "missing", ""
+    if target.is_symlink():
+        if os.readlink(target) == str(source) or target.resolve() == source.resolve():
+            return "ok", ""
+        if not target.exists():
+            return "broken", f"points to missing {os.readlink(target)}"
+        return "wrong target", f"points to {os.readlink(target)}"
+    if os.path.realpath(target) == os.path.realpath(source):
+        return "ok", "through a linked directory"
+    return "overwritten", "a real file is in the way; dot would back it up"
+
+
+def expected_links(ctx: Context) -> list:
+    """The recorded links, plus every *.symlink file (always known, even unrecorded)."""
+    pairs = read_links(ctx.state_dir / "links")
+    targets = {target for _, target in pairs}
+    for symlink in sorted(ctx.repo.glob("*/*.symlink")):
+        name = symlink.name[:-len(".symlink")]
+        target = ctx.home / f".{name}"
+        if (ctx.os == "linux" and name == "gitconfig") or target in targets:
+            continue
+        pairs.append((symlink, target))
+        targets.add(target)
+    return pairs
+
+
+def collect_links(ctx: Context) -> Section:
+    items, counts = [], {}
+    if not (ctx.state_dir / "links").exists():
+        items.append(Item("links from installers unknown until dot runs", "unknown",
+                          "only *.symlink files were checked", "dot"))
+    for source, target in expected_links(ctx):
+        kind, detail = link_state(source, target, ctx.repo)
+        counts[kind] = counts.get(kind, 0) + 1
+        state = LINK_STATES[kind]
+        if kind == "waiting":
+            detail = f"waiting for {ctx.tilde(source)}"
+        reason = ", ".join(part for part in (kind if kind not in ("ok", "waiting") else "", detail)
+                           if part)
+        fix = "dot" if state in ("drift", "broken") else ""
+        items.append(Item(ctx.tilde(target), state, reason, fix))
+    summary = " · ".join(f"{n} {kind}" for kind, n in counts.items()) or "nothing recorded"
+    return Section("links", summary, items)
+
+
+def collect_leftovers(ctx: Context) -> Section:
+    backups = set()
+    for _, target in expected_links(ctx):
+        backups.update(target.parent.glob(f"{target.name}.pre-dotfiles.*"))
+    items = [Item(ctx.tilde(path), "drift", fix="compare with the repo, then delete")
+             for path in sorted(backups)]
+    return Section("leftovers", plural(len(items), "backup") if items else "none", items)
+
+
+COLLECTORS = [("repo", collect_repo), ("last run", collect_last_run),
+              ("links", collect_links), ("leftovers", collect_leftovers)]
 
 
 # --- rendering --------------------------------------------------------------

@@ -205,5 +205,93 @@ class LastRunTest(TempHome):
         self.assertEqual(status.collect_last_run(self.ctx()).state, "unknown")
 
 
+class LinksTest(TempHome):
+    def setUp(self):
+        super().setUp()
+        self.source = self.repo / "zsh/zshrc.symlink"
+        commit(self.repo, "zsh/zshrc.symlink", "# zshrc\n")
+        self.target = self.home / ".zshrc"
+        self.state = self.home / ".local/state/dotfiles"
+        self.state.mkdir(parents=True)
+
+    def record(self, *pairs):
+        (self.state / "links").write_text("".join(f"{s}\t{t}\n" for s, t in pairs))
+
+    def state_of(self, source, target):
+        return status.link_state(Path(source), Path(target), self.repo)[0]
+
+    def test_link_ok(self):
+        self.target.symlink_to(self.source)
+        self.assertEqual(self.state_of(self.source, self.target), "ok")
+
+    def test_link_missing(self):
+        self.assertEqual(self.state_of(self.source, self.target), "missing")
+
+    def test_link_wrong_target(self):
+        other = self.tmp / "other"
+        other.write_text("x")
+        self.target.symlink_to(other)
+        self.assertEqual(self.state_of(self.source, self.target), "wrong target")
+
+    def test_link_broken(self):
+        self.target.symlink_to(self.tmp / "nowhere")
+        self.assertEqual(self.state_of(self.source, self.target), "broken")
+
+    def test_link_overwritten(self):
+        self.target.write_text("my own zshrc\n")
+        self.assertEqual(self.state_of(self.source, self.target), "overwritten")
+
+    def test_link_through_linked_parent_ok(self):
+        (self.home / ".config").symlink_to(self.repo / "zsh")
+        self.assertEqual(
+            self.state_of(self.source, self.home / ".config/zshrc.symlink"), "ok")
+
+    def test_link_source_gone_in_repo(self):
+        self.assertEqual(
+            self.state_of(self.repo / "gone/file", self.home / ".gone"), "source gone")
+
+    def test_link_waiting_outside_repo(self):
+        missing = self.tmp / "Application Support/rex"
+        self.record((self.source, self.target), (missing, self.home / ".local/bin/rex"))
+        self.target.symlink_to(self.source)
+        section = status.collect_links(self.ctx())
+        self.assertEqual(self.state_of(missing, self.home / ".local/bin/rex"), "waiting")
+        self.assertEqual(section.state, "ok")
+
+    def test_links_record_with_spaces(self):
+        self.record(("/a/Application Support/rex", "/h/.local/bin/rex"))
+        self.assertEqual(status.read_links(self.state / "links"),
+                         [(Path("/a/Application Support/rex"), Path("/h/.local/bin/rex"))])
+
+    def test_links_record_ignores_bad_lines(self):
+        (self.state / "links").write_text("\nno-tab-here\na\tb\tc\n/s\t/t\n/s\t/t\n")
+        self.assertEqual(status.read_links(self.state / "links"), [(Path("/s"), Path("/t"))])
+
+    def test_links_no_record_unknown(self):
+        self.target.symlink_to(self.source)
+        section = status.collect_links(self.ctx())
+        self.assertEqual(section.state, "unknown")
+        self.assertIn("links from installers unknown until dot runs",
+                      " ".join(i.label + " " + i.reason for i in section.items))
+
+    def test_links_section_reports_drift(self):
+        self.record((self.source, self.target))
+        section = status.collect_links(self.ctx())
+        self.assertEqual(section.state, "drift")
+        missing = [i for i in section.items if i.state == "drift"]
+        self.assertEqual(missing[0].label, "~/.zshrc")
+        self.assertIn("missing", missing[0].reason)
+        self.assertEqual(missing[0].fix, "dot")
+
+    def test_leftovers(self):
+        self.target.symlink_to(self.source)
+        self.record((self.source, self.target))
+        (self.home / ".zshrc.pre-dotfiles.20261209124455").write_text("old\n")
+        section = status.collect_leftovers(self.ctx())
+        self.assertEqual(section.state, "drift")
+        self.assertEqual(section.items[0].label, "~/.zshrc.pre-dotfiles.20261209124455")
+        self.assertEqual(section.items[0].fix, "compare with the repo, then delete")
+
+
 if __name__ == "__main__":
     unittest.main()
