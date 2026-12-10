@@ -832,3 +832,8 @@
   Rex only puts `rex` on PATH inside its own panes; `rex -S ssh://...` runs it
   non-interactively on the far end and fails with "unexpected end of JSON
   input" when it's missing.
+
+## 2026-12-10: repo-report: skip covers worklogs, scan every repo folder
+- First run from a fresh session worked end to end, but showed two gaps. `--skip` only kept transcripts unread, so a skipped repo's `WORKLOG.md` still reached the session; `collect.py` now leaves that repo's WORKLOG and TODO unread too and the footer says so. The skill also did not say which directories to scan, so the fresh run missed a repo outside the code folder; `SKILL.md` now says to scan every folder that holds repos and list them under Limits.
+- Decided: `--skip` matches on the repo path as well as the transcript folder name, so a skipped repo with no transcripts is still marked as skipped.
+- Revisit: the fix was checked with an offline run of both scripts, not with another fresh session.

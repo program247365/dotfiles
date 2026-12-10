@@ -18,13 +18,18 @@ stash, prune or delete as part of it. The report recommends; Kevin decides.
 scripts/collect.py [--skip TEXT]... DIR...
 ```
 
-Pass the directories that hold Kevin's repos (look, don't ask). It fetches
+Pass every directory that holds Kevin's repos (look, don't ask): the code
+folders under the home directory, plus any repo that lives outside them,
+such as a dotfiles checkout. A directory that is itself a repo works. Unless
+Kevin names the directories, scan them all, and list what was scanned under
+Limits in the reply. It fetches
 every remote, asks GitHub through `gh`, reads TODO and WORKLOG files and the
 newest Claude sessions per project, writes a facts file, and prints a digest.
 
 - **Before running, check memory and rules for projects whose data must not
-  be read into a session.** Pass each as `--skip name`: its transcripts stay
-  unread and it is reported from git state alone.
+  be read into a session.** Pass each as `--skip name`: its transcripts,
+  `WORKLOG.md` and TODO file stay unread and it is reported from git state
+  alone. Do not open those files yourself either.
 - `--no-fetch` and `--no-gh` are for working offline or when Kevin asks for no
   network. The report's footer says so by itself.
 - Do not rerun git, `gh` or transcript reads by hand to double-check the

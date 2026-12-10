@@ -136,7 +136,7 @@ def main():
                 f"({data['session_folders']} project folders)"]
     footer.append("Sources: " + ", ".join(sources) + ".")
     if data["skipped"]:
-        footer.append("Session transcripts were not read for: " + ", ".join(data["skipped"]) + ".")
+        footer.append("Session transcripts, worklogs and TODO files were not read for: " + ", ".join(data["skipped"]) + ".")
     if notes.get("footer"):
         footer.append(notes["footer"])
 

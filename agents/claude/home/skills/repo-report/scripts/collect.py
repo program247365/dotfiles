@@ -82,8 +82,9 @@ def github_slug(remote):
     return match.group(1) if match else None
 
 
-def scan(order, path, fetch):
+def scan(order, path, fetch, skip):
     repo = {"path": path, "name": os.path.basename(path), "order": order,
+            "skipped": any(text in path for text in skip),
             "worktree": os.path.isfile(os.path.join(path, ".git"))}
     repo["remote"] = git(path, "remote", "get-url", "origin")
     repo["slug"] = github_slug(repo["remote"])
@@ -142,7 +143,7 @@ def scan(order, path, fetch):
     repo["env_tracked"] = ".env" in tracked
 
     repo["todo"] = None
-    for todo in ("TODO.md", "TODO.txt"):
+    for todo in () if repo["skipped"] else ("TODO.md", "TODO.txt"):
         todo_path = os.path.join(path, todo)
         if os.path.isfile(todo_path):
             text = open(todo_path, errors="ignore").read()
@@ -157,7 +158,7 @@ def scan(order, path, fetch):
 
     repo["worklog"] = []
     worklog = os.path.join(path, "WORKLOG.md")
-    if os.path.isfile(worklog):
+    if os.path.isfile(worklog) and not repo["skipped"]:
         lines = open(worklog, errors="ignore").read().splitlines()
         hits = [i for i, line in enumerate(lines) if re.search(r"revisit|^\W*next\b", line, re.I)]
         for i in hits[-2:]:
@@ -364,7 +365,7 @@ def digest(data):
         for note in repo["worklog"]:
             print(f"  worklog: {note}")
         if repo["sessions_skipped"]:
-            print("  sessions: not read (skipped on request)")
+            print("  sessions, worklog and TODO: not read (skipped on request)")
         for session in repo["sessions"]:
             print(f"  session {session['date']} ended on {session['ended_on']}: "
                   f"ASK {session['ask']} END {session['end']}")
@@ -387,13 +388,13 @@ def main():
     parser.add_argument("--sessions", type=int, default=2, help="sessions to read per project")
     parser.add_argument("--session-root", default=os.path.join(HOME, ".claude", "projects"))
     parser.add_argument("--skip", action="append", default=[],
-                        help="text in a project folder name whose transcripts must not be read")
+                        help="text in a repo path whose transcripts, WORKLOG and TODO must not be read")
     parser.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "repo-report-facts.json"))
     args = parser.parse_args()
 
     found = find_repos(args.dirs, args.depth)
     with ThreadPoolExecutor(8) as pool:
-        checkouts = list(pool.map(lambda item: scan(*item, fetch=not args.no_fetch), found))
+        checkouts = list(pool.map(lambda item: scan(*item, fetch=not args.no_fetch, skip=args.skip), found))
 
     # Checkouts that share a remote are one repository. The primary is the
     # fullest ordinary clone; the rest are reported as facts about it.
@@ -428,7 +429,7 @@ def main():
     for repo in repos:
         key = re.sub(r"[^A-Za-z0-9]", "-", repo["path"])
         info = folders.pop(key, None) or {"skipped": False, "sessions": []}
-        repo["sessions"], repo["sessions_skipped"] = info["sessions"], info["skipped"]
+        repo["sessions"], repo["sessions_skipped"] = info["sessions"], info["skipped"] or repo["skipped"]
         judge(repo)
 
     order = {"red": 0, "amber": 1, "green": 2}
