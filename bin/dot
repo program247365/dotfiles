@@ -57,8 +57,8 @@ if [ "$os" = darwin ]; then
 	# Set macOS defaults
 	$ZSH/macos/set-defaults.zsh
 
-	# Install homebrew
-	$ZSH/homebrew/install.zsh 2>&1
+	# Install homebrew. A failed Brewfile entry fails the run, but dot goes on.
+	$ZSH/homebrew/install.zsh 2>&1 || brew_status=1
 
 	# homebrew/install.zsh updates brew but runs in its own process, so put brew
 	# on this shell's PATH (a fresh machine has no ~/.zprofile entry loaded yet).
@@ -72,7 +72,7 @@ mkdir -p "$state_dir" 2>/dev/null && : > "$state_dir/links.new" 2>/dev/null &&
 
 # Install software; keep going to migrations even if an installer failed
 echo "› $ZSH/script/install"
-install_status=0
+install_status=${brew_status:-0}
 $ZSH/script/install || install_status=$?
 
 # The installers ran, so this run's links become the record. A dot that

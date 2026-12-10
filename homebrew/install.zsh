@@ -54,9 +54,9 @@ done
 if [ -s "$SKIP_FILE" ]
 then
   echo "  skipping $(wc -l < "$SKIP_FILE" | tr -d ' ') entries listed in $SKIP_FILE"
-  grep -v -F -f "$SKIP_FILE" "$DOTFILES_ROOT/Brewfile" | brew bundle --file=-
+  grep -v -F -f "$SKIP_FILE" "$DOTFILES_ROOT/Brewfile" | brew bundle --file=- || bundle_status=1
 else
-  brew bundle --file="$DOTFILES_ROOT/Brewfile"
+  brew bundle --file="$DOTFILES_ROOT/Brewfile" || bundle_status=1
 fi
 
 # Brews only this machine wants (never in git): pair with a skip-file entry
@@ -65,7 +65,13 @@ LOCAL_BREWFILE="${DOTFILES_BREW_LOCAL:-$HOME/.config/dotfiles/Brewfile.local}"
 if [ -s "$LOCAL_BREWFILE" ]
 then
   echo "  adding this machine's own brews from $LOCAL_BREWFILE"
-  brew bundle --file="$LOCAL_BREWFILE"
+  brew bundle --file="$LOCAL_BREWFILE" || bundle_status=1
 fi
 
-exit 0
+# Report a failed entry instead of hiding it: dot keeps going, but records the
+# run as failed, so `dot --status` shows it.
+if [ "${bundle_status:-0}" -ne 0 ]
+then
+  echo "  some Brewfile entries failed to install; see the brew bundle errors above"
+fi
+exit "${bundle_status:-0}"
