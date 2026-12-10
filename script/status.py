@@ -326,10 +326,17 @@ def collect_homebrew(ctx: Context) -> Section:
 
     items = []
     for line in (check.stdout + check.stderr).splitlines():  # brew prints these on stderr
-        found = re.match(r"^→ (\w+) (.+?) needs to be installed", line)
-        if found:
-            items.append(Item(f"{found.group(1).lower()} {found.group(2)}", "drift",
-                              "in the Brewfile, not installed", "dot"))
+        found = re.match(r"^→ (\w+) (.+?) needs to be (\w+)", line)
+        if not found:
+            continue
+        kind, name, need = found.groups()
+        if need == "installed":
+            reason, fix = "in the Brewfile, not installed", "dot"
+        elif need == "linked":
+            reason, fix = "installed, not linked into brew's bin", f"brew link {name}"
+        else:
+            reason, fix = f"needs to be {need}", "dot"
+        items.append(Item(f"{kind.lower()} {name}", "drift", reason, fix))
     if check.returncode != 0 and not items:
         items.append(Item("brew bundle check failed", "unknown",
                           (check.stderr or check.stdout).strip()[:200]))
@@ -351,7 +358,7 @@ def collect_homebrew(ctx: Context) -> Section:
                           f"{shown} (keep: Brewfile.local; else brew uninstall)"))
 
     missing = sum(1 for item in items if item.state == "drift")
-    summary = f"{missing} missing of {entries} entries" if missing else f"{entries} entries"
+    summary = f"{missing} of {entries} entries not in place" if missing else f"{entries} entries"
     return Section("homebrew", summary, items)
 
 

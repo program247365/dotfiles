@@ -372,6 +372,16 @@ class HomebrewTest(TempHome):
         self.assertEqual([i.label for i in section.items if i.state == "drift"],
                          ["app Spark Mail", "formula x"])
 
+    def test_homebrew_installed_but_unlinked_is_drift(self):
+        (self.repo / "Brewfile").write_text("brew 'gfold'\n")
+        out = "→ Formula gfold needs to be linked.\n"
+        section = status.collect_homebrew(self.darwin(fake_brew(check=(1, ""), check_stderr=out)))
+        drift = [i for i in section.items if i.state == "drift"]
+        self.assertEqual([i.label for i in drift], ["formula gfold"])
+        self.assertIn("not linked", drift[0].reason)
+        self.assertEqual(drift[0].fix, "brew link gfold")
+        self.assertNotIn("brew bundle check failed", " ".join(i.label for i in section.items))
+
     def test_homebrew_skipped_on_linux(self):
         self.assertTrue(status.collect_homebrew(self.ctx(os_name="linux")).skipped)
 
