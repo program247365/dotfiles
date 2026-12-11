@@ -844,3 +844,9 @@
 - First run from a fresh session worked end to end, but showed two gaps. `--skip` only kept transcripts unread, so a skipped repo's `WORKLOG.md` still reached the session; `collect.py` now leaves that repo's WORKLOG and TODO unread too and the footer says so. The skill also did not say which directories to scan, so the fresh run missed a repo outside the code folder; `SKILL.md` now says to scan every folder that holds repos and list them under Limits.
 - Decided: `--skip` matches on the repo path as well as the transcript folder name, so a skipped repo with no transcripts is still marked as skipped.
 - Revisit: the fix was checked with an offline run of both scripts, not with another fresh session.
+
+## 2026-12-10: Brewfile failures no longer pass silently
+- The first real `dot --status` on a Mac found three Brewfile entries missing after a clean `dot`. Cause: `homebrew/install.zsh` ended with `exit 0`, so `brew bundle` failures never reached `dot` (`fzf-make` had been missing for a year). It now exits nonzero on a failed bundle; `dot` keeps going but records the run as failed, so `dot --status` shows it.
+- `dot --status` also reports entries `brew bundle check` says "need to be linked", not only uninstalled ones. Example: coreutils installs a `gfold` (GNU fold) that blocks linking gfold the git tool; `brew link --overwrite gfold` takes the name back.
+- Apps installed by hand before their cask was added (Tailscale, Deskling) make `brew bundle` fail; `brew install --cask --adopt <cask>` hands them to Homebrew. Tailscale's cask runs a pkg installer, so it needs sudo in a real terminal.
+- Revisit: the bundle-failure change is Mac-only and has no automated test; confirm with the next `dot` on each Mac. A coreutils upgrade may take `gfold` back.
