@@ -220,6 +220,29 @@ Not every duplicate is a sync conflict: two near-identical notes created days ap
 
 **Prevention:** before a batch of bearcli writes, make sure Bear is running and give sync a settle window — `open -g -a Bear`, then wait ~60s if it was cold-launched (~15s if already running). A local audit cannot distinguish "never edited" from "edited elsewhere, sync pending."
 
+## Tag Index Drift
+
+Bear keeps tags in two places: the `#tag` text in the note body and a derived index (tag rows plus note-to-tag links). The editor draws tag pills from the text, but the sidebar, the Untagged list and `bearcli list --tag` read the index. The two can drift: a tag's row disappears from the index while its text stays in the notes, so those notes show up under Untagged with their tags still visible. (Observed 2026-12-14: 330 notes across nine tags. Cause unknown; the same symptom is reported on Bear's forum.)
+
+**Check after any tag edit** (`tags add/remove/rename/delete`, or a batch of note writes):
+
+```bash
+bearcli search "@untagged" --format json --fields id,title,tags
+```
+
+Then, for the notes returned, look for a real `#tag` in the body (`bearcli search-in ID --string "#tagname"`). A tag inside inline code or a code block does not count, so such notes are untagged for real. Print ids, titles and tags only, never note bodies.
+
+**Heal a drifted note** with a no-change edit, which makes Bear re-parse its tags:
+
+```bash
+bearcli edit ID --find "#tagname" --replace "#tagname" --all --no-update-modified
+```
+
+- Verify afterwards: the body is byte-identical (`bearcli cat` before and after) and `tags` is no longer empty.
+- Do not use `bearcli tags add` for this: it appends a duplicate `#tag` to the body.
+- Healing one note recreates the tag row but does not re-link other notes with the same tag. Each note needs its own edit.
+- Before a batch: ask for a Bear backup (File > Backup Notes) and let sync settle (see **iCloud Sync Conflicts**).
+
 ## Notes
 
 - **bearcli IDs are Bear's `ZUNIQUEIDENTIFIER`** — interchangeable with the Bear URL scheme: `bear://x-callback-url/open-note?id=<bearcli_id>`. Prefer `bearcli app open ID` over the URL scheme.
