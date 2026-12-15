@@ -860,3 +860,11 @@
   - The `2026-09-04-claude-code-native-installer` migration skips itself when `dot` runs inside an agent session. Run `dot` once from a plain shell.
   - The merged local branch `linux-support` and the unused VMs `dotfiles-ubuntu` and `dotfiles-omarchy` can be deleted.
   - The two Omarchy questions from the phase 1 entry (our starship.toml and gitconfig winning over Omarchy's) are still open.
+
+## 2026-12-14: bear-notes skill: tag index drift
+- What changed
+  - `agents/claude/home/skills/bear-notes/SKILL.md` has a "Tag Index Drift" section: the check to run after tag edits, and the no-change `bearcli edit` that makes Bear re-parse a note's tags.
+- What we decided and why
+  - Notes showed under Untagged with their tags still in the text, because Bear's tag index had lost those tags. A no-change edit re-links a note without touching its body or modified date. `bearcli tags add` is not used for this: it appends a duplicate tag to the body.
+- What to revisit next time
+  - The cause is unknown, so it can come back. If it does, note the Bear version and report it upstream.
