@@ -864,3 +864,8 @@
 - What to revisit next time
   - uv is installed with Homebrew but isn't in the Brewfile, so on a new Mac the installer skips with a note.
   - The tool is a small beta project on macOS and the layout format is Apple's and undocumented: pull and check again after an iOS update.
+- Later the same day: preview and helpers
+  - Anything bigger than one named move is now previewed: the skill saves the plan as a layout file and opens `iconshuffle editor`, where Import loads it as a draft and Apply writes it.
+  - Three helpers: check my phone, what's new, fix one folder. The skill offers one of them, once per session, after other work on the phone. No scheduled check for now.
+  - `scripts/phone.py` reads IconShuffle's saved pulls (never the phone) for the reports. The last review is kept per phone in `~/.local/state/iphone-home-screen/`.
+  - Used for real the same day: Kevin imported a three-part plan in the editor and applied it. A reread matched the plan, with every widget and web clip kept.
