@@ -900,3 +900,9 @@
   - Three helpers: check my phone, what's new, fix one folder. The skill offers one of them, once per session, after other work on the phone. No scheduled check for now.
   - `scripts/phone.py` reads IconShuffle's saved pulls (never the phone) for the reports. The last review is kept per phone in `~/.local/state/iphone-home-screen/`.
   - Used for real the same day: Kevin imported a three-part plan in the editor and applied it. A reread matched the plan, with every widget and web clip kept.
+
+## 2026-12-10: search rule updated for kpr indexing and doctor's new checks
+- What changed
+  - `agents/claude/rules/search.md`: the index holds every kpr bookmark (incremental, with an automatic full refresh every 30 days); doctor tests the kpr and stoa logins and reports the last build's per-source counts and failures; the index does not match URLs. Regenerated the Codex copy.
+- What we decided and why
+  - Agents should run `search doctor` before concluding something isn't in Kevin's corpus: a dead source used to look like no results.

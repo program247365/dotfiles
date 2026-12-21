@@ -9,8 +9,10 @@
   kbr.sh blog posts, iMessage/SMS, Reminders (open todos by default,
   `--completed` adds done ones; DB-read sources need Full Disk Access), and
   the agent-transcript rg sources — ranked by RRF + recency. kpr and stoa
-  are index-only (their live CLIs were the slow spawns; the index covers
-  their whole corpus). On a TTY it opens an fzf picker by default (results
+  are index-only (their live CLIs were the slow spawns): the index holds
+  every kpr bookmark (~79k) and stoa's newest 200 entries. The index
+  matches title and body, not URLs — a site name that only appears in a
+  link (e.g. "simonwillison") won't find it. On a TTY it opens an fzf picker by default (results
   stream in; enter opens the hit — agent-session hits resume that session);
   piped/`--json` output is a plain list (agents are unaffected); `--list`
   forces the static list on a TTY.
@@ -49,14 +51,23 @@
   enabled — if it isn't, search warns and the other sources still return.
 - `search doctor` diagnoses missing CLIs, qmd sync age, and FTS index
   staleness, probes chat.db and the reminders stores (missing Full Disk
-  Access shows as FAIL, not ok), and rebuilds the installed binary if it's
-  older than the checkout.
+  Access shows as FAIL, not ok), runs one real kpr/stoa request (an
+  expired token shows as FAIL), and rebuilds the installed binary if it's
+  older than the checkout. Under fts-index it prints the last build's doc
+  count per source and a FAIL line for each source that build couldn't
+  read, with the reason — the daily daemon's view, which can differ from
+  the terminal's permissions. When a source seems to be missing from
+  results, run doctor before concluding the thing isn't there.
 - `search update qmd` refreshes the qmd index (runs `qmd update`, then
   `qmd embed` only if vectors are needed) and prints a summary. Searches
   against a stale index (>7d) run it automatically before showing results.
-- `search update index` rebuilds the FTS5 index (~35s, per-source progress
+- `search update index` rebuilds the FTS5 index (~10s, per-source progress
   on stderr); it also auto-runs when the index is missing or >7d stale, and
   a daily launchd daemon (com.kevin.search-index, 05:30) keeps it fresh.
+  kpr is incremental: a local cache holds every bookmark and builds fetch
+  only newer ones, so edits and deletions of older bookmarks show up at the
+  automatic full refresh every 30 days (that build takes ~5 min). A source that fails keeps its docs from the
+  last build, and doctor reports the failure.
 - Agent sessions outlive their transcripts through **agentd** (its own CLI,
   github.com/program247365/agentd, installed via the tap): it archives every
   claude/codex/pi transcript (tool calls and output included) and the agents'
