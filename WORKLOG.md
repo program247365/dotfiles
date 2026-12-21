@@ -837,3 +837,30 @@
 - First run from a fresh session worked end to end, but showed two gaps. `--skip` only kept transcripts unread, so a skipped repo's `WORKLOG.md` still reached the session; `collect.py` now leaves that repo's WORKLOG and TODO unread too and the footer says so. The skill also did not say which directories to scan, so the fresh run missed a repo outside the code folder; `SKILL.md` now says to scan every folder that holds repos and list them under Limits.
 - Decided: `--skip` matches on the repo path as well as the transcript folder name, so a skipped repo with no transcripts is still marked as skipped.
 - Revisit: the fix was checked with an offline run of both scripts, not with another fresh session.
+
+## 2026-12-20: iphone-home-screen skill (Apple Configurator)
+- What changed
+  - New own skill `agents/claude/home/skills/iphone-home-screen/`: reads a USB-connected iPhone's home screen with Apple Configurator's bundled `cfgutil`, reports it with app names (`scripts/layout.py`), checks a proposed layout before it is written (`scripts/check.py`), and applies it with `cfgutil set-icon-layout` after a yes, or walks through Modify → Home Screen Layout in Configurator.
+  - Linked into `~/.claude/skills` with `link` (the installer's `link_each` does the same on the next `dot`).
+- What we decided and why
+  - Names come from `cfgutil get installedApps`, not an App Store lookup: no network, and web apps resolve too (their layout id is the suffix of `com.apple.WebKit.PushBundle.<id>`).
+  - `cfgutil get` exits non-zero even on success, so `layout.py` trusts parseable JSON with no per-device errors.
+  - cfgutil reports no widgets. `[""]` slots and pages with no icons are treated as widgets and `check.py` refuses a plan that moves or fills them.
+  - Tested once with a fresh agent against a real phone (read only); its gaps (rule checks, paths, page capacity, URL web clips, duplicate names) were fixed.
+- What to revisit next time
+  - `set-icon-layout` on an unsupervised phone is untested: does it apply, and do widgets survive? The skill falls back to the Configurator window.
+  - Configurator isn't in the Brewfile (installed from the App Store page by hand, since `mas install` needs sudo and a terminal).
+  - Applying a layout deletes every widget: the window's Apply was used once on the real phone (Configurator 2.21) and the widget page came back empty. The layout format has no widgets and nothing in Configurator keeps them. The skill now warns before any apply and has Kevin screenshot his widget pages first; re-adding them is by hand on the phone.
+  - IconShuffle (github.com/YakupEmreYerli/ios-homescreen) says it keeps and moves widgets through the phone's SpringBoard service, with backup and rollback. Untested here; if a read shows the widgets, move the skill's read and apply steps to it.
+
+## 2026-12-21: iphone-home-screen skill moved to IconShuffle
+- What changed
+  - The skill now reads and writes with `iconshuffle` instead of `cfgutil`, and says never to apply a layout with Apple Configurator. This replaces the approach in the 2026-12-20 entry.
+  - New `tools/iconshuffle/install.darwin.sh` installs it with `uv tool install`, pinned to a reviewed commit (it isn't on PyPI). The skill links to the tool's agent guide at the same commit: change both together.
+- What we decided and why
+  - Configurator's layout format has no widgets, so an apply deletes them. IconShuffle uses the phone's SpringBoard service, which lists them. Two writes on iOS 27.2.1 (one from its editor, one with `push`) verified and kept every widget.
+  - The 2026-12-20 entry is wrong about `[""]` entries: they are second icons of an app (Clock, Notes), not widget slots.
+  - A move Kevin names is pushed without a second question when `check` lists only that move. Anything larger is shown first.
+- What to revisit next time
+  - uv is installed with Homebrew but isn't in the Brewfile, so on a new Mac the installer skips with a note.
+  - The tool is a small beta project on macOS and the layout format is Apple's and undocumented: pull and check again after an iOS update.
