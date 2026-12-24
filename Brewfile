@@ -33,6 +33,7 @@ brew 'lazydocker'
 brew 'program247365/tap/looper' # https://github.com/program247365/looper - CLI music looper with TUI
 brew 'program247365/tap/agentd' # https://github.com/program247365/agentd - archives/redacts/syncs agent sessions (pulls in dolt)
 brew 'program247365/tap/hackertuah' # https://github.com/program247365/hackertuah - Terminal UI for Hacker News
+brew 'program247365/tap/which-model' # https://github.com/program247365/which-model - best AI coding model right now, and whether Claude Code/Codex are current
 brew 'lazygit'
 cask 'illegalstudio/tap/lazyagent' # https://lazyagent.dev
 cask 'program247365/tap/deskling' # https://deskling.kbr.sh - pixel characters that walk the desktop and react to coding agents

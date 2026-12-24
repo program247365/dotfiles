@@ -906,3 +906,12 @@
   - `agents/claude/rules/search.md`: the index holds every kpr bookmark (incremental, with an automatic full refresh every 30 days); doctor tests the kpr and stoa logins and reports the last build's per-source counts and failures; the index does not match URLs. Regenerated the Codex copy.
 - What we decided and why
   - Agents should run `search doctor` before concluding something isn't in Kevin's corpus: a dead source used to look like no results.
+
+## 2026-12-24: install which-model
+- What changed
+  - Brewfile: `program247365/tap/which-model` (public: github.com/program247365/which-model). New `which-model/install.darwin.sh` runs `which-model schedule install` (a LaunchAgent that refreshes every 6 hours and notifies) and `which-model skill install` (Claude Code and Codex). Skips if the command isn't installed.
+- What we decided and why
+  - The skill is copied by the tool, not kept in `agents/claude/home/skills`, so a brew upgrade followed by `dot` updates it.
+  - The LaunchAgent saves the PATH of whatever ran the installer. Run it from a normal login shell, not from inside Claude Code, whose PATH has per-session folders.
+- What to revisit next time
+  - Whether "a tool is behind" notifications come too often, since Claude Code releases often.
