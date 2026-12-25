@@ -31,15 +31,9 @@ if [ ! -x "$BREW_NODE" ]; then
   echo "  Installing node via brew..."
   brew install node
 fi
-# Upgrading another formula can replace a library node links to and leave node
-# unable to start (dyld: Library not loaded). Upgrading node relinks it.
-if ! "$BREW_NODE" --version >/dev/null 2>&1; then
-  echo "  brew node won't start; upgrading it..."
-  brew upgrade node || true
-  if ! "$BREW_NODE" --version >/dev/null 2>&1; then
-    echo "  skipped QMD: brew node still won't start (try: brew reinstall node)"
-    exit 0
-  fi
+if ! sh "$HOME/.dotfiles/tools/qmd/ensure-node.darwin.sh"; then
+  echo "  skipped QMD: it needs a working brew node"
+  exit 0
 fi
 NODE_VERSION=$("$BREW_NODE" --version | sed 's/^v//')
 NODE_MAJOR=$(echo "$NODE_VERSION" | cut -d. -f1)
@@ -112,10 +106,11 @@ qmd context add "qmd://bear/" "Kevin's personal Bear notes: project logs and wor
 # index older than 7 days. Run `search update qmd` to index right away.
 
 # --- Daily sync (launchd) ---
-# Primary freshness path: `search update qmd` at 5:00 AM (launchd runs it on
-# first wake if the Mac was asleep). The search-time auto-update gate (>7d)
-# stays as the backstop if this agent breaks. Generated, not committed:
-# plists need absolute paths and $HOME differs across machines.
+# Primary freshness path: sync.darwin.sh at 5:00 AM (launchd runs it on first
+# wake if the Mac was asleep). It repairs node, then runs `search update qmd`.
+# The search-time auto-update gate (>7d) stays as the backstop if this agent
+# breaks. Generated, not committed: plists need absolute paths and $HOME
+# differs across machines.
 
 AGENT_LABEL="com.kevin.qmd-sync"
 AGENT_PLIST="$HOME/Library/LaunchAgents/$AGENT_LABEL.plist"
@@ -131,9 +126,7 @@ cat > "$AGENT_PLIST" <<EOF
   <string>$AGENT_LABEL</string>
   <key>ProgramArguments</key>
   <array>
-    <string>$HOME/.kevin/bin/search</string>
-    <string>update</string>
-    <string>qmd</string>
+    <string>$HOME/.dotfiles/tools/qmd/sync.darwin.sh</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>

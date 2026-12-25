@@ -923,3 +923,12 @@
   - The 5:00 AM qmd sync failed on 2026-12-24 with `dyld: Library not loaded: libllhttp.9.4.dylib`: another install had upgraded `llhttp` to 9.5 and left node linked to the old one. `brew upgrade node` fixed it. Shells use mise's node, so only qmd noticed.
 - What to revisit next time
   - The repair only happens when `dot` runs. The 5:00 AM job itself still fails, and says so only in `~/Library/Logs/qmd-sync.log`.
+
+## 2026-12-25: the 5:00 AM qmd sync repairs node itself
+- What changed
+  - `tools/qmd/ensure-node.darwin.sh` holds the node repair. The installer and the new `tools/qmd/sync.darwin.sh` both use it, and the LaunchAgent now runs `sync.darwin.sh` (repair, then `search update qmd`). Run `dot` on another Mac to get the new agent.
+- What we decided and why
+  - If node still won't start, the job exits 1 without syncing, so the scheduler shows it as failed.
+  - Tested against a fake `brew` (healthy, repaired, still broken) and by starting the real agent with a healthy node. A real `brew upgrade node` from launchd has not happened yet.
+- What to revisit next time
+  - `brew upgrade node` can't help if no newer node is out yet; the log then suggests `brew reinstall node`.
