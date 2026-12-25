@@ -915,3 +915,11 @@
   - The LaunchAgent saves the PATH of whatever ran the installer. Run it from a normal login shell, not from inside Claude Code, whose PATH has per-session folders.
 - What to revisit next time
   - Whether "a tool is behind" notifications come too often, since Claude Code releases often.
+
+## 2026-12-25: qmd installer repairs a Homebrew node that won't start
+- What changed
+  - `tools/qmd/install.darwin.sh` runs `node --version` and, if it fails, `brew upgrade node`. If node still won't start it skips with a note. Before, it only checked that the file existed.
+- What we decided and why
+  - The 5:00 AM qmd sync failed on 2026-12-24 with `dyld: Library not loaded: libllhttp.9.4.dylib`: another install had upgraded `llhttp` to 9.5 and left node linked to the old one. `brew upgrade node` fixed it. Shells use mise's node, so only qmd noticed.
+- What to revisit next time
+  - The repair only happens when `dot` runs. The 5:00 AM job itself still fails, and says so only in `~/Library/Logs/qmd-sync.log`.

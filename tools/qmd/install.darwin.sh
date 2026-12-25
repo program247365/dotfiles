@@ -31,6 +31,16 @@ if [ ! -x "$BREW_NODE" ]; then
   echo "  Installing node via brew..."
   brew install node
 fi
+# Upgrading another formula can replace a library node links to and leave node
+# unable to start (dyld: Library not loaded). Upgrading node relinks it.
+if ! "$BREW_NODE" --version >/dev/null 2>&1; then
+  echo "  brew node won't start; upgrading it..."
+  brew upgrade node || true
+  if ! "$BREW_NODE" --version >/dev/null 2>&1; then
+    echo "  skipped QMD: brew node still won't start (try: brew reinstall node)"
+    exit 0
+  fi
+fi
 NODE_VERSION=$("$BREW_NODE" --version | sed 's/^v//')
 NODE_MAJOR=$(echo "$NODE_VERSION" | cut -d. -f1)
 if [ "$NODE_MAJOR" -lt 22 ]; then
