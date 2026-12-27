@@ -941,3 +941,11 @@
   - Left alone: the Trash, Xcode archives (needed to read crash reports), Bear attachments, OrbStack.
 - What to revisit next time
   - Build folders and device support grow back, so check those first next time.
+
+## 2026-12-27: agentd installer skips a Mac that already runs agentd
+- What changed
+  - `agentd/install.darwin.sh` no longer runs `agentd service install` when `~/Library/LaunchAgents` has another agent with `agentd` in its file name.
+- What we decided and why
+  - Installing both started a second `agentd serve` on the same port, which failed and restarted over 159,000 times without anyone noticing. Unloading it by hand wasn't enough: every `dot` put it back.
+- What to revisit next time
+  - The check goes by file name, so an agent that runs agentd under another name isn't noticed.

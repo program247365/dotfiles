@@ -18,4 +18,17 @@ if ! command -v agentd >/dev/null 2>&1; then
   exit 0
 fi
 
+# A Mac can run agentd from its own LaunchAgents instead. Installing these two
+# as well would start a second server that fails on the same port forever.
+for plist in "$HOME"/Library/LaunchAgents/*agentd*.plist; do
+  [ -e "$plist" ] || continue
+  case "${plist##*/}" in
+    com.program247365.agentd.*) ;;
+    *)
+      echo "  another LaunchAgent already runs agentd (${plist##*/}); skipping"
+      exit 0
+      ;;
+  esac
+done
+
 agentd service install
