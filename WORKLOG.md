@@ -932,3 +932,12 @@
   - Tested against a fake `brew` (healthy, repaired, still broken) and by starting the real agent with a healthy node. A real `brew upgrade node` from launchd has not happened yet.
 - What to revisit next time
   - `brew upgrade node` can't help if no newer node is out yet; the log then suggests `brew reinstall node`.
+
+## 2026-12-27: freed disk space on the Mac (no repo changes)
+- What changed
+  - Free space went from 0.6 GB to 29 GB: Rust and Swift build folders, Xcode's iOS device support, old Homebrew versions (`brew cleanup --prune=all`), and leftover Chrome copies.
+- What we decided and why
+  - `du` overstates Chrome's `code_sign_clone` folders (under `$(getconf DARWIN_USER_DIR)/../X`): they are APFS clones, so 16 GB on paper freed about 1 GB.
+  - Left alone: the Trash, Xcode archives (needed to read crash reports), Bear attachments, OrbStack.
+- What to revisit next time
+  - Build folders and device support grow back, so check those first next time.
