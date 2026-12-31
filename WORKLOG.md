@@ -949,3 +949,14 @@
   - Installing both started a second `agentd serve` on the same port, which failed and restarted over 159,000 times without anyone noticing. Unloading it by hand wasn't enough: every `dot` put it back.
 - What to revisit next time
   - The check goes by file name, so an agent that runs agentd under another name isn't noticed.
+
+## 2026-12-31: the Bash guard blocks a launchctl bootout that would log the user out
+- What changed
+  - `agents/claude/hooks/guard-destructive.sh` blocks `launchctl bootout` when it names no job, or when the job name is a path, a variable or a command. A written-out name (`gui/501/com.example.job`) or plist path still works.
+  - New `test/hooks/` tests, run by `make hooks` and `make check`. The hook had no tests before.
+- What we decided and why
+  - An agent session cleaning up one test job passed a file path where the job name goes. macOS read it as the user's whole domain, stopped everything and ended the login.
+  - The path was in a variable, which the hook can't see into, so a name that is only a variable is blocked too, even when it is harmless. The message says to write the name out.
+- What to revisit next time
+  - The hook is switched on only in this repo's project settings (`agents/claude/project/settings.local.json`), so sessions in other repos don't run it. Codex and pi don't either.
+  - It reads the command as text, so writing a script or message that contains a blocked command through Bash is also refused. Use the file editing tools for that.

@@ -76,7 +76,8 @@ don't add a `CLAUDE.md` at the root, or Claude stops reading this one.
 
 Run `make check` before calling a change done. It runs `bash -n` / `zsh -n`
 over every tracked shell file, then the `dot --status` unit tests
-(`make status`, `test/status/`), then the Linux install cases in containers
+(`make status`, `test/status/`), the agent hook tests (`make hooks`,
+`test/hooks/`), then the Linux install cases in containers
 (`make linux CASES="git handoff"` runs named ones). Without Docker the
 container part is skipped with a loud note: say so when you report.
 
