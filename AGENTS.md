@@ -101,6 +101,8 @@ recording its last run and every `link` call in
 
 ## WORKLOG.md
 
-Read `WORKLOG.md` at session start. At the end, append a dated entry
-(`## YYYY-MM-DD: summary`, then what changed, what was decided and why,
-what to revisit). Never rewrite earlier entries.
+Read `WORKLOG.md` at session start. At the end, if the session made real
+changes to this repo, append a dated entry (`## YYYY-MM-DD: summary`, then
+what changed, what was decided and why, what to revisit). No entry for
+machine housekeeping such as clearing caches or freeing disk space. Never
+rewrite earlier entries.
