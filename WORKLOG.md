@@ -973,3 +973,15 @@
 - What to revisit next time
   - macOS doesn't let brew trash `~/Library/Group Containers/2BBY89MBSN.dev.warp`; delete it in Finder.
   - Delete the migration once every Mac has run it.
+
+## 2027-01-01: one Homebrew tap conflict failed every upgrade
+- What changed
+  - Brewfile: `apfel` is now `arthur-ficial/tap/apfel`.
+  - `rex/install.darwin.sh` runs `rex skill setup --session-naming`. Without the flag, setup keeps the machine's saved choice, which kept putting `--feature-session-naming=false` back into `settings.json`.
+  - New `rust/path.zsh` puts `~/.cargo/bin` on PATH. `livediff` was installed but not found: Homebrew's rust creates no `~/.cargo/env` for `~/.zshenv` to source.
+  - On the Mac: reinstalled the find-skills and impeccable skills at their pins for Claude, Codex and pi.
+- What we decided and why
+  - homebrew/core now has an `apfel` too, so the bare name pointed there while the installed one came from the tap. Homebrew refuses to mix them, and that one error failed all 29 upgrades in the batch. The full name keeps the author's tap and needs no uninstall on other Macs.
+- What to revisit next time
+  - `dot --status` says to delete `~/.claude/skills/<name>` when a pin can't be verified. That does nothing when the skill is a link into `~/.agents/skills`: `dot` links the old copy again. The copy there has to go too, and Codex and pi share it.
+  - mise could not verify pnpm's download (attestation error); check again once `dot` has upgraded mise.

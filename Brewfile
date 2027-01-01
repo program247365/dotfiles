@@ -4,7 +4,7 @@ tap 'Arthur-Ficial/tap' # https://github.com/Arthur-Ficial/apfel
 tap 'program247365/tap' # https://github.com/program247365/homebrew-tap
 tap 'b451c/quickmd' # https://github.com/b451c/quickmd
 
-brew 'apfel' # https://github.com/Arthur-Ficial/apfel - Apple Intelligence from the CLI (on-device LLM, no API key)
+brew 'arthur-ficial/tap/apfel' # https://github.com/Arthur-Ficial/apfel - Apple Intelligence from the CLI (on-device LLM, no API key)
 brew 'bat'
 brew 'broot'
 brew 'bottom' # 'btm' is the cli binary

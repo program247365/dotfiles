@@ -56,9 +56,10 @@ fi
 # Rex's skill and session hooks for Claude Code, Codex and pi (replacing
 # Herdr's integrations). It edits ~/.claude/settings.json, which is this repo's
 # agents/claude/home/settings.json; the hook is already committed there, so a
-# re-run changes nothing.
+# re-run changes nothing. Naming is set here because setup otherwise keeps the
+# choice each machine already has.
 if command -v rex >/dev/null 2>&1; then
-  rex skill setup >/dev/null
+  rex skill setup --session-naming >/dev/null
   echo "  [ok] rex skill and agent hooks"
 fi
 

@@ -5,8 +5,8 @@
 # Watches files and renders their diffs live as they change — a running
 # companion to `git diff` while agents, formatters, or migrations rewrite
 # code. No Homebrew formula exists (upstream issue #5 tracks packaging),
-# so it installs from crates.io into ~/.cargo/bin, which is on PATH via
-# ~/.zshenv sourcing ~/.cargo/env.
+# so it installs from crates.io into ~/.cargo/bin, which rust/path.zsh
+# puts on PATH.
 #
 # `cargo install` is the updater too: it no-ops when the installed
 # version matches the latest release and rebuilds when a newer one is
