@@ -933,15 +933,6 @@
 - What to revisit next time
   - `brew upgrade node` can't help if no newer node is out yet; the log then suggests `brew reinstall node`.
 
-## 2026-12-27: freed disk space on the Mac (no repo changes)
-- What changed
-  - Free space went from 0.6 GB to 29 GB: Rust and Swift build folders, Xcode's iOS device support, old Homebrew versions (`brew cleanup --prune=all`), and leftover Chrome copies.
-- What we decided and why
-  - `du` overstates Chrome's `code_sign_clone` folders (under `$(getconf DARWIN_USER_DIR)/../X`): they are APFS clones, so 16 GB on paper freed about 1 GB.
-  - Left alone: the Trash, Xcode archives (needed to read crash reports), Bear attachments, OrbStack.
-- What to revisit next time
-  - Build folders and device support grow back, so check those first next time.
-
 ## 2026-12-27: agentd installer skips a Mac that already runs agentd
 - What changed
   - `agentd/install.darwin.sh` no longer runs `agentd service install` when `~/Library/LaunchAgents` has another agent with `agentd` in its file name.
