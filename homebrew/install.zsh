@@ -68,10 +68,12 @@ then
   brew bundle --file="$LOCAL_BREWFILE" || bundle_status=1
 fi
 
+"$DOTFILES_ROOT/homebrew/repair-linkage" || linkage_status=1
+
 # Report a failed entry instead of hiding it: dot keeps going, but records the
 # run as failed, so `dot --status` shows it.
 if [ "${bundle_status:-0}" -ne 0 ]
 then
   echo "  some Brewfile entries failed to install; see the brew bundle errors above"
 fi
-exit "${bundle_status:-0}"
+exit "$(( ${bundle_status:-0} || ${linkage_status:-0} ))"

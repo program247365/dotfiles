@@ -960,3 +960,14 @@
 - What to revisit next time
   - The hook is switched on only in this repo's project settings (`agents/claude/project/settings.local.json`), so sessions in other repos don't run it. Codex and pi don't either.
   - It reads the command as text, so writing a script or message that contains a blocked command through Bash is also refused. Use the file editing tools for that.
+
+## 2027-01-01: dot repairs Homebrew packages left with missing libraries
+- What changed
+  - New `homebrew/repair-linkage`, run by `homebrew/install.zsh` after `brew bundle`: finds installed formulae with missing libraries (`brew linkage --test`), upgrades only those, checks again, and fails the run if any are still broken. Tests in `test/homebrew/` use a fake `brew` (`make homebrew`, also part of `make check`).
+  - On the Mac: upgraded bat, cocogitto, eza, git-delta, gitui, node and rust, then fastlane, ffmpeg@4 and libheif (with the new script), then cocoapods.
+- What we decided and why
+  - A `dot` run upgraded gfold, which brought in libgit2 2.0 and llhttp 9.5. cargo and node were still linked to the old versions and died at launch, so the livediff and search installers failed. The qmd fix of 2026-12-25 covers only node; this covers every formula. `ensure-node` stays, because the 5:00 AM sync runs without `dot`.
+  - Not a plain `brew upgrade`: that would have moved 184 packages, some by a major version.
+- What to revisit next time
+  - The check only sees missing libraries. Upgrading fastlane moved ruby to 4.1 and broke cocoapods through its gems, which it did not report; `brew upgrade cocoapods` fixed it.
+  - Confirm with the next full `dot` on each Mac: the repair step has only been run on its own.

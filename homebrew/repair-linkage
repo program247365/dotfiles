@@ -1,0 +1,32 @@
+#!/bin/sh
+#
+# Upgrades installed formulae that can't find a library they link to. Exits 1
+# if any are still broken afterwards.
+#
+# brew bundle can upgrade a shared library without upgrading everything linked
+# to the old version, and those programs then die at launch (dyld: Library not
+# loaded). Upgrading them gets a build linked to the new version.
+
+broken_formulae() {
+  brew linkage --test 2>&1 | awk '
+    /^==> Checking / { formula = $3; next }
+    /^(Broken dependencies|Missing libraries):/ { print formula }
+  ' | sort -u
+}
+
+echo "  checking installed formulae for missing libraries"
+broken="$(broken_formulae)"
+
+# Twice, because an upgrade can move a library that something else links to.
+for pass in 1 2
+do
+  [ -n "$broken" ] || exit 0
+  echo "  upgrading formulae with missing libraries:" $broken
+  brew upgrade $broken </dev/null
+  broken="$(broken_formulae)"
+done
+
+[ -n "$broken" ] || exit 0
+echo "  still missing libraries:" $broken
+echo "  (try: brew reinstall" $broken")"
+exit 1
