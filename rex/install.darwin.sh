@@ -7,7 +7,7 @@ echo 'Setting up Rex...'
 DOTFILES_REX="$HOME/.dotfiles/rex"
 REX_APP="/Applications/Rex.app"
 APPCAST="https://blob.superlogical.com/public/rex-app/stable/appcast.xml"
-THEME_NAME="Synthgreen Dark"   # Ghostty-format copy of warp/themes/synthgreen-dark.yaml
+THEME_NAME="Synthgreen Dark"   # rex/themes, Ghostty format
 # The Nerd Font build carries starship's icons (git branch, etc.), so Rex
 # needs no fallback font.
 FONT="Hack Nerd Font Mono"
@@ -103,14 +103,13 @@ if ! custom_themes | grep -qF "\"name\":\"$THEME_NAME\""; then
   rex do client.theme.import path="$DOTFILES_REX/themes/$THEME_NAME"
 fi
 rex do client.setting.themes.dark.palette value="$THEME_NAME"
-# Warp shows Synthgreen whatever the system appearance. Rex allows a dark
-# theme only in its dark slot, so stay dark.
+# Rex allows a dark theme only in its dark slot, so stay dark whatever the
+# system appearance.
 rex do client.setting.interface.appearance.scheme value=dark
 rex do client.setting.terminal.typography.font value="$FONT"
 rex do client.setting.terminal.typography.size value="$FONT_SIZE"
 
-# Carried over from warp/settings.toml: vertical tabs, and notifications with
-# sound. Warp's dimmed inactive panes are already Rex's default.
+# Vertical tabs, and notifications with sound.
 rex do client.setting.interface.toolbar.layout value=left
 rex do client.setting.notifications.activity.system_notifications value=true
 rex do client.setting.notifications.activity.sounds value=true

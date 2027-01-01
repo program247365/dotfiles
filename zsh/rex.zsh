@@ -1,7 +1,7 @@
-# Warp features Rex doesn't have, rebuilt in zsh.
+# Terminal features Rex doesn't have, built in zsh.
 
 # Alias expansion: typing a space after an alias in command position replaces
-# it with what it stands for, as Warp's alias_expansion_enabled did.
+# it with what it stands for.
 expand-alias-space() {
   zle _expand_alias
   zle self-insert
@@ -10,10 +10,9 @@ zle -N expand-alias-space
 bindkey ' ' expand-alias-space
 bindkey -M isearch ' ' magic-space # plain space inside Ctrl-R search
 
-# Long-running command notification, as Warp's long_running_threshold did:
-# when a command takes 30s or more, send a desktop notification (OSC 9).
-# Only in Rex; Warp sends its own. Interactive programs are skipped, since
-# their run time is how long you used them.
+# Long-running command notification: when a command takes 30s or more, send a
+# desktop notification (OSC 9). Only in Rex. Interactive programs are skipped,
+# since their run time is how long you used them.
 zmodload zsh/datetime
 typeset -g _long_cmd_start _long_cmd
 _long_cmd_threshold=30

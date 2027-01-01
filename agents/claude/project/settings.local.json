@@ -26,7 +26,6 @@
       "mcp__plugin_playwright_playwright__browser_close",
       "WebFetch(domain:randsinrepose.com)",
       "Skill(update-config)",
-      "WebFetch(domain:docs.warp.dev)",
       "WebFetch(domain:x.com)",
       "WebFetch(domain:nitter.net)",
       "WebFetch(domain:xcancel.com)",

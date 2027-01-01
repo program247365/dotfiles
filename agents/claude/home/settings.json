@@ -182,7 +182,6 @@
     "vercel@claude-plugins-official": true,
     "last30days@last30days-skill": true,
     "cc-plugin-you-should-know@builtin": true,
-    "warp@claude-code-warp": true,
     "datadops@anthropic-plugin-directory": true,
     "deskling@deskling": true,
     "aseprite@aseprite-ai-artist": true
@@ -204,12 +203,6 @@
       "source": {
         "source": "github",
         "repo": "mvanhorn/last30days-skill"
-      }
-    },
-    "claude-code-warp": {
-      "source": {
-        "source": "github",
-        "repo": "warpdotdev/claude-code-warp"
       }
     },
     "deskling": {

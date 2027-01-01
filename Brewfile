@@ -81,7 +81,6 @@ cask 'raycast'
 cask 'slack'
 cask 'tailscale-app' # GUI app + CLI; the bare 'tailscale' cask was renamed to this
 cask 'tldraw' # tldraw offline — desktop whiteboard, offline.tldraw.com
-cask 'warp'
 cask 'xscope'
 
 # Mac App Store (mas): needs App Store sign-in, and only installs apps this

@@ -52,33 +52,19 @@ alias spark='spark' # Spark Desktop email CLI (SparklyRemote)
 alias livediff='livediff' # Real-time diff TUI — live git diff while files change
 alias search='search' # Unified personal search — kpr bookmarks + Bear notes, RRF-fused
 
-# Wrap claude to auto-rename the Warp tab while it's running.
+# Wrap claude to auto-rename the terminal tab while it's running.
 # No update logic here on purpose: Claude Code's native install self-updates in
 # the background and applies the new version on the next launch.
-# In Warp, disable auto-title so OSC 0 sticks across split panes.
 function claude() {
-  local project prev_auto_title rc
+  local project rc
 
   project="$(basename "$PWD")"
-
-  if [[ "$TERM_PROGRAM" == "WarpTerminal" ]]; then
-    prev_auto_title="${WARP_DISABLE_AUTO_TITLE:-}"
-    export WARP_DISABLE_AUTO_TITLE="true"
-  fi
 
   # Only emit title escapes to a terminal — `claude -p ... | jq` must stay clean
   [[ -t 1 ]] && printf "\033]0;Claude | %s\007" "$project"
   command claude "$@"
   rc=$?
   [[ -t 1 ]] && printf "\033]0;%s\007" "$project"
-
-  if [[ "$TERM_PROGRAM" == "WarpTerminal" ]]; then
-    if [[ -n "$prev_auto_title" ]]; then
-      export WARP_DISABLE_AUTO_TITLE="$prev_auto_title"
-    else
-      unset WARP_DISABLE_AUTO_TITLE
-    fi
-  fi
 
   return $rc
 }

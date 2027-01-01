@@ -962,3 +962,14 @@
 - What to revisit next time
   - The check only sees missing libraries. Upgrading fastlane moved ruby to 4.1 and broke cocoapods through its gems, which it did not report; `brew upgrade cocoapods` fixed it.
   - Confirm with the next full `dot` on each Mac: the repair step has only been run on its own.
+
+## 2027-01-01: Warp removed
+- What changed
+  - Gone from the repo: the `warp` cask, `warp/` (installer, settings, themes, tab configs), the Warp plugin and marketplace in Claude's settings, and the Warp branches in the `claude()` wrapper, which still sets the tab title.
+  - New migration `2027-01-01-remove-warp.darwin.zsh` uninstalls the app on each Mac with `brew uninstall --zap`, which moves its data, including `~/.warp`, to the Trash. It skips itself when `dot` runs inside Warp.
+  - On the Mac: ran the migration, and uninstalled `cloudflare-warp` (the VPN, unrelated, never in the Brewfile).
+- What we decided and why
+  - Warp was kept as a fallback in the 2026-12-03 move to Rex. Kevin no longer needs one. The Synthgreen theme lives on in `rex/themes`.
+- What to revisit next time
+  - macOS doesn't let brew trash `~/Library/Group Containers/2BBY89MBSN.dev.warp`; delete it in Finder.
+  - Delete the migration once every Mac has run it.
