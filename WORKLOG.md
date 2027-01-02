@@ -985,3 +985,13 @@
 - What to revisit next time
   - `dot --status` says to delete `~/.claude/skills/<name>` when a pin can't be verified. That does nothing when the skill is a link into `~/.agents/skills`: `dot` links the old copy again. The copy there has to go too, and Codex and pi share it.
   - mise could not verify pnpm's download (attestation error); check again once `dot` has upgraded mise.
+
+## 2027-01-02: the same tap conflict in bun, and the rest of the Brewfile checked
+- What changed
+  - Brewfile: `noahgorstein/tap/jqp` is now `jqp`, its new name in homebrew/core. The old name still worked, with a warning.
+  - On the Mac: replaced `bun` from the `oven-sh/bun` tap with homebrew/core's, which is what the Brewfile names.
+- What we decided and why
+  - Homebrew reports only one tap conflict at a time, so fixing `apfel` let the next `dot` fail on `bun`. All 55 formulae were then compared with the tap they were installed from; no others differ.
+  - The next full `dot` finished clean: bundle complete, no missing libraries, `dot --status` all caught up. The upgraded mise also installs pnpm, which closes the attestation error from the last entry.
+- What to revisit next time
+  - A Mac that has homebrew/core's `apfel` hits the conflict the other way round: run `brew uninstall apfel` there before `dot`.

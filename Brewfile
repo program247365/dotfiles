@@ -42,7 +42,7 @@ brew 'm-cli'
 brew 'mas'
 brew 'mole' # https://github.com/tw93/Mole - deep clean and optimize your Mac
 brew 'navi'
-brew 'noahgorstein/tap/jqp' #JQ playground: https://github.com/noahgorstein/jqp
+brew 'jqp' # JQ playground: https://github.com/noahgorstein/jqp
 brew 'neovim'
 brew 'tree-sitter-cli' # nvim-treesitter (main) compiles parsers with it
 brew 'nvm' # https://github.com/mhinz/neovim-remote
